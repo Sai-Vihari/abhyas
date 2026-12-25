@@ -1223,7 +1223,7 @@ const EX={
   mock:{m:[1,0.25],pq:36,sec:[['English',['English'],30],['Quant',['Quant'],35],['Reasoning',['Reasoning'],35]]},
   syl:{'Quant':['Simplification','Number series','Quadratic equations','Arithmetic','Data interpretation'],'Reasoning':['Puzzles & seating','Syllogism','Inequality','Coding–decoding','Blood relations'],'English':['Reading comprehension','Cloze test','Error spotting','Para jumbles'],'Mains extras':['Banking awareness','Current affairs','Descriptive writing']}},
  rrb:{n:'RRB NTPC',sub:['Railway jobs','रेलवे की नौकरियाँ','రైల్వే ఉద్యోగాలు'],paper:'CBT 1',f:{q:100,tm:90,ng:'−⅓'},url:'indianrailways.gov.in',
-  mock:{m:[1,0.33],pq:54,sec:[['General awareness',GA,40],['Maths',['Quant'],30],['Reasoning',['Reasoning'],30]]},
+  mock:{m:[1,1/3],pq:54,sec:[['General awareness',GA,40],['Maths',['Quant'],30],['Reasoning',['Reasoning'],30]]},
   syl:{'Maths':['Number system','Percentages & ratio','Time & work','Mensuration','Algebra'],'Reasoning':['Series','Coding–decoding','Analogy','Puzzles','Venn diagrams'],'General awareness':['Static GK (culture, awards, books, days)','History','Geography','Polity','General science','Current affairs']}}
 };
 for(const k in EX)EX[k].secs=EX[k].mock.sec.map(x=>[x[0],x[2]]);
@@ -1411,7 +1411,7 @@ function mockSetup(){
   const resume=st.mock&&st.mock.started&&!st.mock.done;
   $('mockArea').innerHTML=`${resume?`<div class="note"><p style="margin:0 0 10px">${t('resumeMsg')} ${mockTitle(st.mock)}</p><button class="go" id="mresume">${t('resume')}</button></div>`:''}
   <div class="setup"><div><label for="mexam">${t('pattern')}</label><select id="mexam">${ks.map(x=>`<option value="${x}" ${x===k?'selected':''}>${EX[x].n} · ${EX[x].paper}</option>`).join('')}</select></div></div>
-  <p class="note">${t('marking',ex.mock.m[0],ex.mock.m[1])}${f.sm?' '+t('secMarks'):''}${f.lock?' <b>'+t('lockNote',f.lock[0])+'</b>':''}</p>
+  <p class="note">${f.sm?t('secMarks'):t('marking',ex.mock.m[0],r2(ex.mock.m[1]))}${f.lock?' <b>'+t('lockNote',f.lock[0])+'</b>':''}</p>
   <div class="tests">
    <article class="test"><h3>${t('fullMock')}</h3><p style="margin:0">${t('fullDesc',f.n,f.min)}</p><div class="steps">${f.secs.map(s=>`<span>${sn(s[0])} · ${s[2]}</span>`).join('')}</div><p class="small" style="margin:0">${t('fullNote')}</p><button class="go big" data-kind="full">${t('start')}</button></article>
    <article class="test"><h3>${t('miniMock')}</h3><p style="margin:0">${t('miniDesc',mi.n,mi.min)}</p><div class="steps">${mi.secs.map(s=>`<span>${sn(s[0])} · ${s[2]}</span>`).join('')}</div><button class="go" data-kind="mini">${t('start')}</button></article>
@@ -1464,6 +1464,11 @@ function startTick(){
 function cbtOpen(){if(sync(st.mock)){mockSubmit();return}sel=undefined;palOpen=false;confirmOpen=false;$('cbt').hidden=false;document.body.style.overflow='hidden';cbtDraw();if(st.mock.started)startTick()}
 function cbtClose(){acc();clearInterval(tick);lastTs=0;$('cbt').hidden=true;document.body.style.overflow='';save()}
 function cbtDraw(){
+  const f=document.activeElement,key=f&&$('cbt').contains(f)?f.id?'#'+f.id:['data-q','data-sec','data-pf','data-jump','data-pal'].filter(a=>f.hasAttribute(a)).map(a=>`[${a}="${f.getAttribute(a)}"]`)[0]:null;
+  cbtRender();
+  if(key&&!confirmOpen)$('cbt').querySelector(key)?.focus({preventScroll:true});
+}
+function cbtRender(){
   const m=st.mock,[p,n]=secMark(m,m.started?m.sec[m.i]:0).map(r2);
   if(!m.started){
     $('cbt').innerHTML=`<div class="cbar"><b>${mockTitle(m)}</b><span class="sp"></span>${viewSel()}</div>
@@ -1618,13 +1623,13 @@ $('revArea').addEventListener('click',e=>{
 
 /* ---------- past papers: links only, nothing copied ---------- */
 const PP={
- ssc:{q:'SSC CGL Tier 1',src:[['official','https://ssc.gov.in','ssc.gov.in'],['sathee','https://satheessc.iitk.ac.in/sathee-ssc/ssc-exams/ssc-cgl/ssc-details/previous-year-papers','SATHEE SSC'],
-   ['','https://www.adda247.com/jobs/ssc-cgl-previous-year-question-papers-pdfs/','Adda247'],['','https://testbook.com/amp/ssc-cgl-exam/previous-year-papers','Testbook']],
+ ssc:{q:'SSC CGL Tier 1',src:[['official','https://ssc.gov.in','ssc.gov.in'],['sathee','https://sathee.iitk.ac.in/sathee-ssc/','SATHEE SSC'],
+   ['','https://www.adda247.com/jobs/ssc-cgl-previous-year-question-papers-pdfs/','Adda247'],['','https://testbook.com/ssc-cgl-exam/previous-year-papers','Testbook']],
   years:[2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026].map(y=>[String(y),'',`SSC CGL ${y} Tier 1 question paper English PDF`])},
- bank:{q:'IBPS PO Prelims',src:[['official','https://www.ibps.in','ibps.in'],['sathee','https://ibps.iitk.ac.in/sathee-bank-exam/exam-preparation-guide/ibps-po/previous-year-question-papers','SATHEE Bank'],
+ bank:{q:'IBPS PO Prelims',src:[['official','https://www.ibps.in','ibps.in'],['sathee','https://sathee.iitk.ac.in/sathee-bank-exam/','SATHEE Bank'],
    ['','https://www.bankersadda.com/ibps-po-previous-years-question-paper','Bankersadda'],['','https://www.oliveboard.in/blog/ibps-po-previous-year-question-papers-pdf/','Oliveboard']],
   years:[2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026].map(y=>[String(y),'',`IBPS PO ${y} prelims memory based question paper English PDF`])},
- rrb:{q:'RRB NTPC CBT 1',src:[['official','https://www.rrbcdg.gov.in','rrbcdg.gov.in'],['sathee','https://sathee.iitk.ac.in/sathee-railway-exams/rrb-exams','SATHEE Railway'],
+ rrb:{q:'RRB NTPC CBT 1',src:[['official','https://www.rrbapply.gov.in','rrbapply.gov.in'],['sathee','https://sathee.iitk.ac.in/sathee-railway-exams/rrb-exams','SATHEE Railway'],
    ['','https://competition.careers360.com/articles/rrb-ntpc-answer-key','Careers360']],
   years:[['2016','CEN 03/2015','RRB NTPC CBT 1 2016 question paper English PDF'],['2020–21','CEN 01/2019','RRB NTPC CBT 1 2020 2021 CEN 01/2019 question paper English PDF'],
    ['2025','CEN 05/2024 · CEN 06/2024','RRB NTPC CBT 1 2025 question paper English PDF'],['2026','CEN 06/2025 · CEN 07/2025','RRB NTPC CBT 1 2026 question paper English PDF']]}
@@ -1924,6 +1929,13 @@ function restore(text){
 }
 $('rstf').addEventListener('change',e=>{const f=e.target.files[0];if(f)f.text().then(restore);e.target.value=''});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ---------- exam screen safety ---------- */
+addEventListener('popstate',()=>{if(!$('cbt').hidden)history.pushState({cbt:1},'')});
+const behind=()=>{const on=!$('cbt').hidden||!$('onb').hidden;document.querySelectorAll('body>header,body>main,body>footer,body>.mnav').forEach(e=>e.inert=on)};
+new MutationObserver(()=>{behind();if(!$('cbt').hidden&&!history.state?.cbt)history.pushState({cbt:1},'')}).observe($('cbt'),{attributes:true,attributeFilter:['hidden']});
+new MutationObserver(behind).observe($('onb'),{attributes:true,attributeFilter:['hidden']});
+addEventListener('pagehide',()=>{if(!$('cbt').hidden&&st.mock){acc();save()}});
 
 /* ---------- boot ---------- */
 applyText();
