@@ -282,6 +282,8 @@ header .in{display:flex;align-items:center;gap:12px 20px;padding:8px max(5vw,16p
 .yp .yrs2 span{font-size:12px;font-weight:400;color:var(--mute)}
 .anl{margin:16px 0;padding:14px;border:1px solid var(--line);border-radius:10px}.anl h4{margin:12px 0 6px}.anl ul{margin:0;padding-inline-start:20px}
 .tabs button:disabled{opacity:.45;cursor:default}
+.pzd table.di{border-collapse:collapse;margin-top:8px;font-size:14px;width:100%}.di th,.di td{border:1px solid var(--line);padding:4px 5px;text-align:center}
+.notes{margin-top:24px}.notes details{border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin-bottom:8px;background:var(--card)}.notes summary{font-weight:700;cursor:pointer;min-height:36px}.notes li{margin-bottom:4px}
 
 /* onboarding */
 #onb{position:fixed;inset:0;z-index:20;background:var(--tint);overflow-y:auto}
@@ -333,6 +335,7 @@ footer p{font-size:15px}
   <h2 data-t="practice"></h2>
   <div class="chips" id="chips" role="group"></div>
   <div class="sheet" id="qcard" aria-live="polite"></div>
+  <div class="notes" id="notes"></div>
 </div></section>
 
 <section id="v-mock" class="view band" hidden><div class="in">
@@ -505,7 +508,7 @@ te:{home:'హోమ్',practice:'అభ్యాసం',mock:'మాక్ ట�
  pnote_rrb:'అభ్యంతరాల గడువులో RRBలు ప్రతి పేపర్‌ను జవాబు కీతో అభ్యర్థి లాగిన్‌లో చూపిస్తాయి. NTPC CBT 1 ప్రతి సంవత్సరం జరగదు; కింద ఉన్నవి అది జరిగిన చక్రాలు.',
  footer:'SSC, బ్యాంకింగ్, రైల్వే పరీక్షలకు ఉచిత అభ్యాసం. గణితం, రీజనింగ్ ప్రశ్నలు ప్రతిసారీ కొత్తగా తయారవుతాయి. మీ ప్రగతి ఈ ఫోన్ లేదా కంప్యూటర్‌లో మాత్రమే ఉంటుంది.'}
 };
-const SN={'Static GK':['स्टैटिक GK','స్టాటిక్ GK'],Polity:['राजव्यवस्था','పాలిటీ'],History:['इतिहास','చరిత్ర'],Geography:['भूगोल','భూగోళం'],Economy:['अर्थव्यवस्था','ఆర్థిక వ్యవస్థ'],Science:['विज्ञान','సైన్స్'],Quant:['गणित','గణితం'],Reasoning:['तर्कशक्ति','రీజనింగ్'],English:['अंग्रेज़ी','ఇంగ్లీష్'],
+const SN={Computer:['कंप्यूटर','కంప్యూటర్'],'Static GK':['स्टैटिक GK','స్టాటిక్ GK'],Polity:['राजव्यवस्था','పాలిటీ'],History:['इतिहास','చరిత్ర'],Geography:['भूगोल','భూగోళం'],Economy:['अर्थव्यवस्था','ఆర్థిక వ్యవస్థ'],Science:['विज्ञान','సైన్స్'],Quant:['गणित','గణితం'],Reasoning:['तर्कशक्ति','రీజనింగ్'],English:['अंग्रेज़ी','ఇంగ్లీష్'],
  'General awareness':['सामान्य जागरूकता','జనరల్ అవేర్‌నెస్'],Maths:['गणित','గణితం'],Physics:['भौतिकी','భౌతిక శాస్త్రం'],Chemistry:['रसायन विज्ञान','రసాయన శాస్త్రం'],Biology:['जीव विज्ञान','జీవ శాస్త్రం'],
  'General Studies':['सामान्य अध्ययन','జనరల్ స్టడీస్'],Mains:['मुख्य परीक्षा','మెయిన్స్'],'Mains extras':['मुख्य परीक्षा के लिए','మెయిన్స్ కోసం']};
 
@@ -1036,7 +1039,7 @@ const GK2=[
  ['ఇస్రో (ISRO) ఎప్పుడు స్థాపించబడింది?',0,'15 ఆగస్టు 1969న. విక్రమ్ సారాభాయ్‌ను భారత అంతరిక్ష కార్యక్రమ పితామహుడు అంటారు.']]
 ];
 GK2.forEach(([s,a,en,hi,te])=>Q.push({s,a,en,hi:[hi[0],hi[1]||null,hi[2]],te:[te[0],te[1]||null,te[2]]}));
-const SUBJ=['Static GK','Polity','History','Geography','Economy','Science','Quant','Reasoning','English'];
+const SUBJ=['Static GK','Polity','History','Geography','Economy','Science','Quant','Reasoning','English','Computer'];
 const GA=['Static GK','Polity','History','Geography','Economy','Science'];
 
 /* ---------- English bank (questions stay in English; instructions and explanations translated) ---------- */
@@ -1210,7 +1213,9 @@ function QQ(id){
   if(typeof id==='number')return Q[id];
   if(!GC.has(id)){const a=String(id).split(':');
     if(a[0]==='p')return puzzle(a[1],+a[2])[+a[3]];
-    const t=a[1],L2=t==='Q'?GQ:GR,r=rng(+a[a.length-1]),k=a[0]==='n'?+a[2]:Math.floor(r()*L2.length),x=L2[k](r);x.s=t==='Q'?'Quant':'Reasoning';x.tp=t+k;GC.set(id,x)}
+    if(a[0]==='d')return diSet(+a[1])[+a[2]];
+    if(a[0]==='r'||a[0]==='c')return engSet(a[0],+a[1])[+a[2]];
+    const t=a[1],L2=t==='Q'?GQ:GR,r=rng(+a[a.length-1]),k=a[0]==='n'?+a[2]:Math.floor(r()*(t==='Q'?16:10)),x=L2[k](r);x.s=t==='Q'?'Quant':'Reasoning';x.tp=t+k;GC.set(id,x)}
   return GC.get(id);
 }
 
@@ -1218,7 +1223,7 @@ function QQ(id){
 const EX={
  ssc:{n:'SSC CGL',sub:['Central government jobs','केंद्र सरकार की नौकरियाँ','కేంద్ర ప్రభుత్వ ఉద్యోగాలు'],paper:'Tier 1',f:{q:100,mk:200,tm:60,ng:'−0.5'},url:'ssc.gov.in',
   mock:{m:[2,0.5],pq:36,sec:[['Reasoning',['Reasoning'],25],['General awareness',GA,25],['Quant',['Quant'],25],['English',['English'],25]]},
-  syl:{'Reasoning':['Analogy & classification','Series','Coding–decoding','Blood relations & directions','Syllogism','Non-verbal reasoning'],'Quant':['Percentage, profit & loss','Interest','Time & work','Speed, distance & time','Algebra','Geometry & mensuration','Trigonometry','Data interpretation'],'English':['Grammar & error spotting','Vocabulary','Comprehension & cloze'],'General awareness':['Static GK (culture, awards, books, days)','History','Polity','Geography','Economy','Science','Current affairs']}},
+  syl:{'Reasoning':['Analogy & classification','Series','Coding–decoding','Blood relations & directions','Syllogism','Non-verbal reasoning','Puzzles','Venn diagrams'],'Quant':['Percentage, profit & loss','Interest','Time & work','Speed, distance & time','Algebra','Geometry & mensuration','Trigonometry','Data interpretation','Number system','Ratio, mixture & partnership','Probability'],'English':['Grammar & error spotting','Vocabulary','Comprehension & cloze','Para jumbles','Voice & narration'],'General awareness':['Static GK (culture, awards, books, days)','History','Polity','Geography','Economy','Science','Current affairs']}},
  bank:{n:'IBPS PO',sub:['Bank PO','बैंक PO','బ్యాంక్ PO'],paper:'Prelims',f:{q:100,mk:100,tm:60,ng:'−0.25'},url:'ibps.in',
   mock:{m:[1,0.25],pq:36,sec:[['English',['English'],30],['Quant',['Quant'],35],['Reasoning',['Reasoning'],35]]},
   syl:{'Quant':['Simplification','Number series','Quadratic equations','Arithmetic','Data interpretation'],'Reasoning':['Puzzles & seating','Syllogism','Inequality','Coding–decoding','Blood relations'],'English':['Reading comprehension','Cloze test','Error spotting','Para jumbles'],'Mains extras':['Banking awareness','Current affairs','Descriptive writing']}},
@@ -1310,15 +1315,18 @@ function pool(){
   return Q.map((q,i)=>i).filter(i=>mode==='all'||(mode==='my'?(!ex.mock||ex.mock.s.includes(QQ(i).s)):QQ(i).s===mode));
 }
 function drawChips(){
-  const list=[...(mode.startsWith('tp:')?[[mode,tname(mode.slice(3))]]:[]),['my',t('myExam')],['all',t('all')],...(st.wrong.length?[['wrong',t('mistakes')+' ('+st.wrong.length+')']]:[]),...SUBJ.map(s=>[s,sn(s)])];
+  const list=[...(mode.startsWith('tp:')?[[mode,tname(mode.slice(3))]]:[]),['my',t('myExam')],['all',t('all')],...(st.wrong.length?[['wrong',t('mistakes')+' ('+st.wrong.length+')']]:[]),...SUBJ.map(s=>[s,sn(s)]),...['di','pz','rc','cl','err','pj','vn','ba'].map(k=>['tp:'+k,tname(k)])].filter((x,i,l)=>l.findIndex(y=>y[0]===x[0])===i);
   $('chips').setAttribute('aria-label',t('practice'));
   $('chips').innerHTML=list.map(([k,l])=>`<button data-s="${k}" aria-pressed="${k===mode}">${l}</button>`).join('');
 }
-function nextGen(t,k){let id;for(let j=0;j<40;j++){id=newGen(t,k);if(!(st.gh||[]).includes(textKey(id)))break}return id}
+function nextGen(t,k){let id;for(let j=0;j<40;j++){id=newGen(t,k??pk(Math.random,EXT[st.exam][t]));if(!(st.gh||[]).includes(textKey(id)))break}return id}
 function nextQ(){
   answered=false;pick=null;
   const tg=/^tp:([QR])(\d+)$/.exec(mode);
   if(tg){cur=nextGen(tg[1],+tg[2])}
+  else if(mode==='tp:di')cur='d:'+Math.floor(Math.random()*2147483647)+':'+Math.floor(Math.random()*5);
+  else if(mode==='tp:rc'||mode==='tp:cl'){const ty=mode==='tp:rc'?'r':'c',keys=engKeys(ty,EN_SETS[ty].length,{R:Math.random}),in_=String(cur).startsWith(ty+':')&&+String(cur).split(':')[2]<4;
+    cur=in_?String(cur).replace(/\d$/,d=>+d+1):keys[0]+':0'}
   else if(mode==='tp:pz'){cur='p:'+pk(Math.random,PZT)+':'+Math.floor(Math.random()*2147483647)+':'+Math.floor(Math.random()*5)}
   else{
     const p=pool();
@@ -1327,6 +1335,7 @@ function nextQ(){
     const gm=mode==='Quant'?'Q':mode==='Reasoning'?'R':(mode==='my'||mode==='all')&&Math.random()<.3?(Math.random()<.5?'Q':'R'):null;
     if(mode==='wrong'){let f=p.filter(i=>!seen.includes(i)&&i!==cur);if(!f.length){seen=[];f=p.length>1?p.filter(i=>i!==cur):p}cur=f[Math.floor(Math.random()*f.length)];seen.push(cur)}
     else if(gm==='R'&&Math.random()<.15)cur='p:'+pk(Math.random,PZT)+':'+Math.floor(Math.random()*2147483647)+':'+Math.floor(Math.random()*5);
+    else if(gm==='Q'&&Math.random()<.1)cur='d:'+Math.floor(Math.random()*2147483647)+':'+Math.floor(Math.random()*5);
     else if(gm)cur=nextGen(gm);
     else{const f=fresh(p.filter(i=>i!==cur),Math.random);cur=f.length?f[0]:p[0]}
   }
@@ -1347,7 +1356,7 @@ function drawCard(){
   <div class="row"><button class="speak" id="qsay">${t('readAloud')}</button>${saveBtn(cur)}${answered?`<button class="go sp" id="qnext">${t('next')}</button>`:`<button class="sp" id="qskip">${t('skip')}</button>`}</div>
   <p class="small" id="qvoice" hidden></p>`;
 }
-function drawPractice(){drawChips();if(cur==null||(mode==='wrong'&&!st.wrong.length))nextQ();else drawCard()}
+function drawPractice(){drawNotes();drawChips();if(cur==null||(mode==='wrong'&&!st.wrong.length))nextQ();else drawCard()}
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.s;seen=[];drawChips();nextQ()});
 $('qcard').addEventListener('click',e=>{
   const o=e.target.closest('.opt');
@@ -1382,19 +1391,29 @@ function meta(k,kind,subj,year){
   return {secs,n,min:whole?sc.min:Math.max(1,Math.ceil(n*mk.pq/60)),lock:whole?sc.lock||null:null,sm:whole?sc.sm||null:null};
 }
 /* opt: R random source, sets = puzzle sets, yi = year-paper number (same paper every time) */
+const isSet=id=>/^[pdrc]:/.test(String(id));
+const setIds=key=>[0,1,2,3,4].map(q=>key+':'+q);
+function engKeys(type,n,opt){
+  const all=EN_SETS[type].map((_,i)=>type+':'+i);
+  if(opt.yi!=null)return[...Array(n).keys()].map(j=>all[(opt.yi+j)%all.length]);
+  const old=x=>(st.seen||{})[x]||0;return shR(opt.R,all).sort((a,b)=>old(a)-old(b)).slice(0,n);
+}
 function fill(subs,c,opt){
   const R=opt.R,yr=opt.yi!=null,gt=genType(subs),sets=[];
   const types=shR(R,PZT);for(let j=0;j<opt.sets;j++){const sd=Math.floor(R()*2147483647);sets.push([0,1,2,3,4].map(q=>'p:'+types[(j+(opt.yi||0))%4]+':'+sd+':'+q))}
+  if(subs.includes('Quant')&&c>=25)sets.push(setIds('d:'+Math.floor(R()*2147483647)));
+  if(subs.includes('English')&&c>=25)for(const ty of['r','c'])engKeys(ty,1,opt).forEach(x=>sets.push(setIds(x)));
   const rest=c-sets.length*5;
   let pool=poolFor(subs);
+  if(subs.includes('English'))pool=pool.filter(i=>!['ba','co'].includes(Q[i].tp));
   if(yr){const fx=interleave(pool,rng(hash(subs.join()+opt.k)));const at=(opt.yi*(gt?Math.ceil(rest*.2):rest))%fx.length;pool=fx.slice(at).concat(fx.slice(0,at))}
   else pool=fresh(gt?pool.filter(i=>!wasSeen(i)):pool,R);
   const ids=pool.slice(0,gt?Math.ceil(rest*.2):rest),txt=new Set(ids.map(textKey));
-  if(gt){const list=gt==='Q'?GQ:GR,order=shR(R,list.map((_,i)=>i)),old=new Set(yr?[]:st.gh||[]);
+  if(gt){const order=shR(R,EXT[opt.k][gt]),old=new Set(yr?[]:st.gh||[]);
     for(let tries=0,j=0;ids.length<rest&&tries<rest*60;tries++){const id=newGen(gt,order[j%order.length],R),h=textKey(id);
       if(!txt.has(h)&&(!old.has(h)||tries>rest*20)){txt.add(h);ids.push(id);j++}else if(tries%8===7)j++}}
   const out=shR(R,ids);
-  sets.forEach(x=>{let at=Math.floor(R()*(out.length+1));while(at>0&&at<out.length&&String(out[at-1]).startsWith('p:')&&String(out[at]).startsWith('p:'))at++;out.splice(at,0,...x)});
+  sets.forEach(x=>{let at=Math.floor(R()*(out.length+1));while(at>0&&at<out.length&&isSet(out[at-1])&&isSet(out[at]))at++;out.splice(at,0,...x)});
   return out;
 }
 function plan(k,kind,subj,year){
@@ -1866,7 +1885,8 @@ const textKey=id=>{const q=QQ(id);return hash(q.en[0]+'|'+q.en[1].slice().sort()
 function see(id){
   if(!st.seen)st.seen={};if(!st.gh)st.gh=[];
   if(typeof id==='number'){st.tick=(st.tick||0)+1;st.seen[id]=st.tick}
-  else if(!id.startsWith('p:')){st.gh.push(textKey(id));if(st.gh.length>1200)st.gh=st.gh.slice(-1000)}
+  else if(/^[rc]:/.test(id)){st.tick=(st.tick||0)+1;st.seen[id.slice(0,id.lastIndexOf(':'))]=st.tick}
+  else if(!/^[pd]:/.test(id)){st.gh.push(textKey(id));if(st.gh.length>1200)st.gh=st.gh.slice(-1000)}
 }
 const wasSeen=id=>!!(st.seen&&st.seen[id]);
 function interleave(ids,R){
@@ -1890,6 +1910,7 @@ const r2=x=>+x.toFixed(2);
 
 /* ---------- saved questions, syllabus words, backup ---------- */
 const SYL={"Analogy & classification":["सादृश्य और वर्गीकरण","సారూప్యం, వర్గీకరణ"],"Series":["श्रृंखला","శ్రేణులు"],"Coding–decoding":["कूट-भाषा","కోడింగ్-డీకోడింగ్"],"Blood relations & directions":["रक्त संबंध और दिशा","రక్త సంబంధాలు, దిశలు"],"Syllogism":["न्याय निगमन","సిలాజిజం"],"Non-verbal reasoning":["अशाब्दिक तर्क","నాన్-వెర్బల్ రీజనింగ్"],"Percentage, profit & loss":["प्रतिशत, लाभ-हानि","శాతాలు, లాభనష్టాలు"],"Interest":["ब्याज","వడ్డీ"],"Time & work":["समय और कार्य","కాలం-పని"],"Speed, distance & time":["चाल, दूरी और समय","వేగం, దూరం, కాలం"],"Algebra":["बीजगणित","బీజగణితం"],"Geometry & mensuration":["ज्यामिति और क्षेत्रमिति","రేఖాగణితం, క్షేత్రమితి"],"Trigonometry":["त्रिकोणमिति","త్రికోణమితి"],"Data interpretation":["आँकड़ा निर्वचन","డేటా ఇంటర్‌ప్రిటేషన్"],"Grammar & error spotting":["व्याकरण और त्रुटि खोज","వ్యాకరణం, తప్పుల గుర్తింపు"],"Vocabulary":["शब्द भंडार","పదజాలం"],"Comprehension & cloze":["गद्यांश और क्लोज़ टेस्ट","కాంప్రహెన్షన్, క్లోజ్ టెస్ట్"],"Static GK (culture, awards, books, days)":["स्टैटिक GK (संस्कृति, पुरस्कार, पुस्तकें, दिवस)","స్టాటిక్ GK (సంస్కృతి, అవార్డులు, పుస్తకాలు, దినోత్సవాలు)"],"History":["इतिहास","చరిత్ర"],"Polity":["राजव्यवस्था","పాలిటీ"],"Geography":["भूगोल","భూగోళం"],"Economy":["अर्थव्यवस्था","ఆర్థిక వ్యవస్థ"],"Science":["विज्ञान","సైన్స్"],"Current affairs":["समसामयिकी","కరెంట్ అఫైర్స్"],"Simplification":["सरलीकरण","సూక్ష్మీకరణ"],"Number series":["संख्या श्रृंखला","సంఖ్యా శ్రేణి"],"Quadratic equations":["द्विघात समीकरण","వర్గ సమీకరణాలు"],"Arithmetic":["अंकगणित","అంకగణితం"],"Puzzles & seating":["पज़ल और बैठक व्यवस्था","పజిల్స్, సీటింగ్"],"Inequality":["असमानता","అసమానతలు"],"Blood relations":["रक्त संबंध","రక్త సంబంధాలు"],"Reading comprehension":["गद्यांश","రీడింగ్ కాంప్రహెన్షన్"],"Cloze test":["क्लोज़ टेस्ट","క్లోజ్ టెస్ట్"],"Error spotting":["त्रुटि खोज","తప్పుల గుర్తింపు"],"Para jumbles":["वाक्य क्रम","వాక్యాల క్రమం"],"Banking awareness":["बैंकिंग जागरूकता","బ్యాంకింగ్ అవగాహన"],"Descriptive writing":["वर्णनात्मक लेखन","వ్యాస రచన"],"Number system":["संख्या पद्धति","సంఖ్యా వ్యవస్థ"],"Percentages & ratio":["प्रतिशत और अनुपात","శాతాలు, నిష్పత్తి"],"Mensuration":["क्षेत्रमिति","క్షేత్రమితి"],"Analogy":["सादृश्य","సారూప్యం"],"Puzzles":["पज़ल","పజిల్స్"],"Venn diagrams":["वेन आरेख","వెన్ చిత్రాలు"],"General science":["सामान्य विज्ञान","జనరల్ సైన్స్"]};
+Object.assign(SYL,{'Ratio, mixture & partnership':['अनुपात, मिश्रण और साझेदारी','నిష్పత్తి, మిశ్రమం, భాగస్వామ్యం'],'Probability':['प्रायिकता','సంభావ్యత'],'Voice & narration':['वाच्य और कथन','వాయిస్, నరేషన్']});
 const syl=x=>lg()==='en'||!SYL[x]?x:SYL[x][LI[lg()]-1];
 const plain=h=>{const d=document.createElement('div');d.innerHTML=h.replace(/<\/(li|em|div|ul)>/g,' </$1>');return d.textContent};
 Object.assign(T.en,{saveQ:'☆ Save',savedQ:'★ Saved',savedT:'Saved questions',histT:'Your recent mock tests',dateT:'Date',backupT:'Back up progress',restoreT:'Restore',backupNote:'Progress stays on this device. Save a backup file to move it to another phone or computer.',restored:'Progress restored.',badFile:'That file is not an Abhyas backup.'});
@@ -1904,11 +1925,11 @@ function toggleSave(b){
 function cleanBackup(d){
   if(!d||typeof d!=='object'||d.app!=='abhyas'||!d.st)return null;
   const x=d.st,num=v=>Number.isFinite(v),date=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\d$/.test(v),arr=v=>Array.isArray(v)?v:[];
-  const qid=v=>Number.isInteger(v)?v>=0&&v<Q.length:typeof v==='string'&&(/^p:(row|circle|floor|week):\d{1,10}:[0-4]$/.test(v)||/^g:[QR]:\d{1,10}$/.test(v)||(m=>!!m&&+m[2]<(m[1]==='Q'?GQ:GR).length)(/^n:([QR]):(\d{1,2}):\d{1,10}$/.exec(v)));
+  const qid=v=>Number.isInteger(v)?v>=0&&v<Q.length:typeof v==='string'&&(/^p:(row|circle|floor|week):\d{1,10}:[0-4]$/.test(v)||/^d:\d{1,10}:[0-4]$/.test(v)||(m=>!!m&&+m[2]<EN_SETS[m[1]].length)(/^([rc]):(\d{1,2}):[0-4]$/.exec(v))||/^g:[QR]:\d{1,10}$/.test(v)||(m=>!!m&&+m[2]<(m[1]==='Q'?GQ:GR).length)(/^n:([QR]):(\d{1,2}):\d{1,10}$/.exec(v)));
   const o={stats:{},topics:{},seen:{},best:{}};
   for(const k of SUBJ){const v=x.stats&&x.stats[k];if(v&&num(v.n)&&num(v.c))o.stats[k]={n:v.n,c:v.c}}
   for(const k in EX){const known=Object.entries(EX[k].syl).flatMap(([g,ts])=>ts.map(y=>g+': '+y));o.topics[k]=arr(x.topics&&x.topics[k]).filter(y=>known.includes(y))}
-  for(const k in x.seen||{})if(/^\d+$/.test(k)&&num(x.seen[k]))o.seen[k]=x.seen[k];
+  for(const k in x.seen||{})if(/^(\d+|[rc]:\d{1,2})$/.test(k)&&num(x.seen[k]))o.seen[k]=x.seen[k];
   for(const k in x.best||{})if(/^(ssc|bank|rrb):\d{4}$/.test(k)&&num(x.best[k]))o.best[k]=x.best[k];
   o.days=arr(x.days).filter(date);o.wrong=arr(x.wrong).filter(qid);o.saved=arr(x.saved).filter(qid);o.gh=arr(x.gh).filter(num);o.tick=num(x.tick)?x.tick:0;
   o.hist=arr(x.hist).filter(h=>h&&date(h.d)&&EX[h.k]&&['full','mini','topic','year'].includes(h.kind)&&(h.kind!=='topic'||SUBJ.includes(h.subj))&&(h.kind!=='year'||num(h.year))&&[h.sc,h.max,h.c,h.n].every(num)).map(h=>({d:h.d,k:h.k,kind:h.kind,subj:h.subj,year:h.year,sc:h.sc,max:h.max,c:h.c,n:h.n})).slice(0,30);
@@ -1936,6 +1957,192 @@ const behind=()=>{const on=!$('cbt').hidden||!$('onb').hidden;document.querySele
 new MutationObserver(()=>{behind();if(!$('cbt').hidden&&!history.state?.cbt)history.pushState({cbt:1},'')}).observe($('cbt'),{attributes:true,attributeFilter:['hidden']});
 new MutationObserver(behind).observe($('onb'),{attributes:true,attributeFilter:['hidden']});
 addEventListener('pagehide',()=>{if(!$('cbt').hidden&&st.mock){acc();save()}});
+
+/* ---------- English: comprehension, cloze, error spotting, para jumbles, voice and narration (original text) ---------- */
+tpn('rc','Reading comprehension','गद्यांश','రీడింగ్ కాంప్రహెన్షన్');tpn('cl','Cloze test','क्लोज़ टेस्ट','క్లోజ్ టెస్ట్');tpn('err','Error spotting','त्रुटि खोज','తప్పుల గుర్తింపు');
+tpn('pj','Para jumbles','वाक्य क्रम','వాక్యాల క్రమం');tpn('vn','Voice and narration','वाच्य और कथन','వాయిస్, నరేషన్');
+/* each question: text | correct | wrong | wrong | wrong */
+const RC=[
+['The stepwells of western India were more than a source of water. Dug deep into the ground, they allowed people to walk down to the water level, which fell sharply in summer. Their shaded corridors stayed several degrees cooler than the streets above, so they became places where travellers rested and women met. When piped water arrived, many stepwells were abandoned and filled with rubbish. In recent years, however, some towns have cleaned them, hoping they can once again collect rainwater and recharge the ground.',
+['Why could people walk down inside a stepwell?|To reach water even when its level fell|To store grain below ground|To hide from invaders|To mine stone','Why did travellers rest there?|The corridors were cooler than the streets|Food was given free|They were the only buildings|The water was sweet','What led to the neglect of many stepwells?|The arrival of piped water|A long drought|A government ban|Damage by earthquakes','Why are some towns cleaning them now?|To collect rainwater and recharge groundwater|To sell the stone|To build houses|To stop women meeting there','The word "abandoned" in the passage means:|Left unused|Repaired|Decorated|Measured']],
+['A habit is formed when an action is repeated in the same setting until it needs little thought. Many people rely on willpower to change their behaviour, but willpower tires easily. A more reliable method is to change the surroundings. A student who keeps the phone in another room does not have to resist it every minute. In the same way, leaving a book on the pillow makes reading at night more likely. Small changes of this kind succeed because they make the good action easy and the bad one slightly harder.',
+['According to the passage, a habit needs:|Repetition in the same setting|A large reward|Strict punishment|Expert advice','What is said about willpower?|It tires easily|It never fails|It is inborn and fixed|It grows at night','Why does the student keep the phone in another room?|To avoid having to resist it constantly|To charge it faster|To save data|To hear it better','The book on the pillow is an example of:|Making a good action easy|Using willpower|Breaking a rule|Wasting time','The best title is:|Shape your surroundings to shape your habits|Why phones are harmful|The history of reading|Sleep and health']],
+['Mangroves are trees that grow where rivers meet the sea. Their tangled roots rise above the mud to take in air and to hold the plant steady against the tide. These roots also slow down waves, so villages behind a mangrove belt often suffer less damage during cyclones. Young fish and crabs shelter among them before moving to open water, which makes mangroves important for fishing families. Yet large areas have been cleared for ponds and buildings. Replanting helps, but a new forest takes many years to do the work of an old one.',
+['Where do mangroves grow?|Where rivers meet the sea|On high mountains|In deserts|Around city parks','How do the roots protect villages?|By slowing down waves|By stopping rain|By cooling the air|By raising houses','Why do fishing families benefit?|Young fish and crabs shelter among the roots|Mangrove wood floats|The leaves are sold as fish feed|The water becomes fresh','Why have large areas been cleared?|For ponds and buildings|For roads through hills|To grow wheat|To mine coal','What does the writer say about replanting?|It helps, but takes many years to match an old forest|It is useless|It works within a month|It harms fish']],
+['Money kept at home does not grow, while its value slowly falls as prices rise. A savings account protects it from theft and pays some interest. A fixed deposit pays more, but the money is locked for a chosen period and breaking it early usually costs a penalty. Investments such as shares may earn far more over many years, yet their value can also fall. A sensible saver first sets aside money for emergencies in a place from which it can be withdrawn quickly, and only then takes risks with the rest.',
+['What happens to money kept at home?|Its value falls as prices rise|It doubles in ten years|It earns interest|It becomes safer every year','What is true of a fixed deposit?|Early withdrawal usually carries a penalty|It pays no interest|Its value changes daily|It can never be broken','What is said about shares?|They may earn more but can also lose value|They are risk free|They pay a fixed sum|They are a type of savings account','What should a saver do first?|Keep an emergency fund that is easy to withdraw|Buy shares|Take a loan|Lock all money for ten years','The word "sensible" means:|Wise|Sensitive|Careless|Wealthy']],
+['Sleep is often the first thing students give up before an examination. This is a poor bargain. During sleep the brain arranges what was learned during the day and strengthens memories worth keeping. A tired mind reads the same line several times and makes careless mistakes in simple sums. Studying for one more hour late at night may therefore cost more marks than it gains. A fixed bedtime, a short walk and less screen light in the evening help most people fall asleep more easily.',
+['What does the writer call a poor bargain?|Giving up sleep to study|Studying in the morning|Taking a walk|Fixing a bedtime','What does the brain do during sleep?|Arranges and strengthens memories|Stops working completely|Forgets everything learned|Solves the question paper','A tired mind is likely to:|Make careless mistakes|Read faster|Remember more|Need no rest','Which is NOT suggested for better sleep?|Drinking coffee at night|A fixed bedtime|A short walk|Less screen light','The tone of the passage is:|Advisory|Angry|Humorous|Doubtful']],
+['When a village in a dry district began to measure its rainfall, the farmers were surprised. The total had not fallen much over thirty years, but it now arrived in fewer and heavier showers. Most of the water ran off before the soil could absorb it. The villagers built low earth walls across the slopes and dug small ponds at the bottom. Within three seasons, wells that used to dry up in March held water until May. The rain had not changed; what changed was how long the village could keep it.',
+['What surprised the farmers?|Total rainfall had not fallen much|There had been no rain for years|Wells were always full|Rain now fell only in March','Why was water being lost?|Heavy showers ran off before soaking in|The ponds leaked|Too many trees drank it|It evaporated in winter','What did the villagers build?|Earth walls and small ponds|A large concrete dam|A pipeline from a river|Deeper drains to the sea','What was the result?|Wells held water for longer|Rainfall increased|Crops stopped growing|The village moved','The main idea is that:|Keeping rainwater matters as much as receiving it|Rain is decreasing everywhere|Dams are the only answer|Farmers should stop measuring rain']]
+];
+/* cloze: passage with blanks (1)…(5), then correct|wrong|wrong|wrong for each */
+const CL=[
+['Public libraries are (1) to everyone, rich or poor. They (2) books that many families cannot afford and offer a quiet place to study. In small towns the library is often the only room where a student can sit without being (3). Sadly, many of them are poorly (4) and open only for a few hours. A little money and care would (5) them into lively centres of learning.',['open|shut|hostile|similar','lend|borrow|steal|hide','disturbed|delighted|promoted|invited','maintained|painted over|forgotten|argued','turn|fall|drop|bring']],
+['Honesty in small matters builds trust. A shopkeeper who returns extra change may (1) a few rupees, but he (2) a customer for life. People remember such acts and (3) others about them. Over time this good name becomes more (4) than any advertisement. Once lost, however, it is very difficult to (5).',['lose|gain|find|count','wins|loses|cheats|ignores','tell|say|speak|hide','valuable|useless|costless|harmful','regain|refuse|reduce|remove']],
+['Cycling is one of the cheapest ways to travel. It needs no fuel and (1) no smoke. A rider also gets (2) exercise without going to a gym. In crowded cities, however, cyclists face (3) from fast vehicles. Separate lanes would make the roads much (4) and would (5) more people to leave their motorbikes at home.',['produces|consumes|absorbs|repairs','regular|rare|harmful|expensive','danger|comfort|praise|shelter','safer|narrower|louder|worse','encourage|forbid|prevent|warn']],
+['Newspapers once reached readers a day after events took place. Today news (1) in seconds. This speed is useful, but it also allows false stories to (2) widely. A careful reader checks the (3) of a report before sharing it. If only one unknown page carries a startling claim, it is wise to (4). Patience is a small price for (5) the truth.',['travels|sleeps|waits|shrinks','spread|stop|vanish|shrink','source|colour|length|price','wait|hurry|forward|celebrate','knowing|hiding|selling|denying']],
+['Water is precious, yet we often waste it without thinking. A leaking tap may seem (1), but over a month it can fill many buckets. Repairing it takes little time and (2). Households can also (3) water used for washing vegetables to water plants. Such habits do not (4) our comfort. They only require us to be more (5).',['harmless|enormous|deadly|costly','effort|profit|noise|delay','reuse|refuse|remove|replace','reduce|increase|improve|enjoy','careful|careless|wasteful|fearful']],
+['A good teacher does more than explain a lesson. She (1) her students to ask questions and does not mock them for mistakes. When a child is (2), she finds another way to show the idea. Such patience (3) confidence. Students who feel safe are more (4) to try difficult problems, and in trying they (5).',['encourages|forbids|forces|avoids','confused|certain|absent|proud','builds|breaks|hides|borrows','willing|afraid|reluctant|unable','learn|quit|fail|forget']]
+];
+const RI={rc:['Read the passage and answer.','गद्यांश पढ़कर उत्तर दें।','గద్యాన్ని చదివి జవాబివ్వండి.'],cl:n=>[`Choose the best word for blank (${n}).`,`रिक्त स्थान (${n}) के लिए सही शब्द चुनें।`,`ఖాళీ (${n})కి సరైన పదం ఎంచుకోండి.`]};
+const EN_SETS={r:RC,c:CL},RS=new Map();
+function engSet(type,i){
+  const key=type+i;if(RS.has(key))return RS.get(key);
+  const [text,items]=EN_SETS[type][i];
+  const out=items.map((it,n)=>{const parts=it.split('|'),q=type==='r'?parts.shift():null,a=(i*3+n*5+n)%4,o=parts.slice(1);o.splice(a,0,parts[0]);
+    const head=type==='r'?[RI.rc,q&&[q,q,q]]:[null,RI.cl(n+1)],ex=type==='r'?parts[0]:`(${n+1}) ${parts[0]}`,x={s:'English',tp:type==='r'?'rc':'cl',a};
+    ['en','hi','te'].forEach((l,j)=>x[l]=[`<div class="pzd">${type==='r'?`<em>${RI.rc[j]}</em> `:''}${text}</div><b>${head[1][j]}</b>`,l==='en'?o:null,ex+'.']);return x});
+  RS.set(key,out);return out;
+}
+(()=>{
+  const add=(tp,q,opts,a,why)=>Q.push({s:'English',tp,a,en:[q[0],opts,why],hi:[q[1],null,why],te:[q[2],null,why]});
+  /* error spotting: part a / part b / part c, wrong part (3 = no error), rule */
+  const E=`He do not/know the answer/to this question.|0|"He" takes "does not".;Each of the students/have submitted/the assignment.|1|"Each" takes a singular verb: "has".;She has been working here/since five years/without a break.|1|Use "for" with a length of time.;One of my friend/lives in/a small village.|0|"One of" takes a plural noun: "friends".;I am looking forward/to meet you/next week.|1|"Look forward to" takes the -ing form: "meeting".;The furniture in these rooms/are made of/old teak.|1|"Furniture" is uncountable: "is".;He is one of the best player/that the school/has ever produced.|0|"Players" must be plural.;No sooner had we left/when it started/to rain heavily.|1|"No sooner" pairs with "than".;The scenery of Kashmir/attracts many tourists/every year.|3|The sentence is correct.;Neither of the two boys/are willing to/accept the blame.|1|"Neither of" takes a singular verb: "is".;I have seen him/yesterday evening/near the station.|0|A past time needs the simple past: "I saw him".;She is more cleverer/than her/elder brother.|0|Do not use "more" with "cleverer".;The teacher gave us/many advices/before the examination.|1|"Advice" is uncountable.;If I will get time,/I shall visit/your house.|0|No "will" in the "if" clause.;The committee has/issued its report/on the matter.|3|The sentence is correct.;He prefers reading/than watching/television.|1|"Prefer" takes "to".;The number of accidents/have increased/this year.|1|"The number of" takes a singular verb.;She told to me/that she would/be late.|0|"Tell" takes no "to": "told me".;Unless you do not hurry,/you will miss/the last bus.|0|"Unless" is already negative.;Bread and butter/is all he/can afford.|3|The sentence is correct.;Despite of the rain,/they continued/the match.|0|"Despite" takes no "of".;He is senior than me/by two years/in the office.|0|"Senior to", not "senior than".;The police has/arrested the man/this morning.|0|"Police" takes a plural verb.;I enjoy to swim/in the river/during summer.|0|"Enjoy" takes the -ing form.;You have done it,/isn't it?/I can see that.|1|The tag must match: "haven't you?".;The sun rises/in the east/every morning.|3|The sentence is correct.;Ten thousand rupees/are a large sum/for a student.|1|A sum of money is singular: "is".;He did not went/to the office/on Monday.|0|After "did" use the base verb: "go".;This is the girl/whom I think/will win the prize.|1|"Who" is the subject of "will win".;Hardly had he entered the room/than the phone/began to ring.|1|"Hardly" pairs with "when".`.split(';');
+  E.forEach(e=>{const [s,a,why]=e.split('|'),p=s.split('/');
+    add('err',[`Find the part with an error:<br>(a) ${p[0]} (b) ${p[1]} (c) ${p[2]} (d) No error`,`त्रुटि वाला भाग चुनें:<br>(a) ${p[0]} (b) ${p[1]} (c) ${p[2]} (d) कोई त्रुटि नहीं`,`తప్పు ఉన్న భాగం ఎంచుకోండి:<br>(a) ${p[0]} (b) ${p[1]} (c) ${p[2]} (d) తప్పు లేదు`],['(a)','(b)','(c)','(d)'],+a,why)});
+  /* para jumbles: four sentences in their correct order */
+  const J=`Ravi decided to plant a mango tree.|He dug a pit behind his house.|He placed the sapling in it and added manure.|Five years later, the tree gave its first fruit.;The bank opened at ten.|A long queue had already formed outside.|The guard let the customers in one by one.|Within an hour, the hall was calm again.;Dark clouds gathered over the hills.|Soon a strong wind began to blow.|Then the first large drops fell.|By evening the streams were full.;Meena wanted to learn to cook.|She first watched her grandmother closely.|Next, she tried a simple dish on her own.|Today the whole family praises her food.;The library received a gift of new books.|The librarian sorted them by subject.|She entered each title in the register.|Only then were they placed on the shelves.;Water is heated by the sun.|It rises into the air as vapour.|The vapour cools and forms clouds.|Finally it returns to the earth as rain.;A thief entered the shop at midnight.|The alarm rang loudly.|Neighbours rushed out of their homes.|They caught him before he could escape.;Arjun applied for the post in March.|He cleared the written test in June.|He was then called for an interview.|In September he received his appointment letter.;Farmers ploughed the field after the first rain.|They sowed the seeds in straight rows.|Weeds were removed as the plants grew.|At last the golden crop was harvested.;The train was two hours late.|Passengers grew restless on the platform.|An announcement then explained that the track was being repaired.|When the train finally arrived, everyone cheered.;Honey bees visit flowers to collect nectar.|While doing so, pollen sticks to their bodies.|They carry this pollen to other flowers.|This helps the plants to produce fruit.;The school announced a science fair.|Students formed teams and chose their topics.|For two weeks they built their models.|On the final day, the judges gave away the prizes.;Sana noticed a leak in the kitchen pipe.|She turned off the main valve.|A plumber was called to replace the joint.|The water supply was restored by noon.;Long ago, people exchanged goods directly.|This was difficult when needs did not match.|So they began to use coins.|Later, paper money and digital payments followed.`.split(';');
+  J.forEach((j,i)=>{const p=j.split('|'),r=rng(5000+i),lab='PQRS';let ord_;do ord_=shR(r,[0,1,2,3]);while(ord_.join('')==='0123');
+    const shown=ord_.map((s,k)=>`${lab[k]}. ${p[s]}`).join('<br>'),right=[0,1,2,3].map(s=>lab[ord_.indexOf(s)]).join(''),set=new Set([right]);while(set.size<4)set.add(shR(r,[...lab]).join(''));
+    const o=shR(r,[...set]);add('pj',[`Arrange the sentences in the correct order:<br>${shown}`,`वाक्यों को सही क्रम में लगाएँ:<br>${shown}`,`వాక్యాలను సరైన క్రమంలో అమర్చండి:<br>${shown}`],o,o.indexOf(right),`${right}: ${p.join(' ')}`)});
+  /* voice and narration: kind (0 passive, 1 active, 2 reported speech), sentence, right, wrong x3 */
+  const V=`0|The cat killed the rat.|The rat was killed by the cat.|The rat is killed by the cat.|The rat had been killed by the cat.|The rat was being killed by the cat.;0|She is writing a letter.|A letter is being written by her.|A letter is written by her.|A letter was being written by her.|A letter has been written by her.;0|They have built a new bridge.|A new bridge has been built by them.|A new bridge was built by them.|A new bridge is being built by them.|A new bridge had been built by them.;0|The chef will prepare dinner.|Dinner will be prepared by the chef.|Dinner would be prepared by the chef.|Dinner is prepared by the chef.|Dinner will have prepared by the chef.;0|Please close the door.|You are requested to close the door.|The door is closed by you.|Let the door be closing.|You were told the door closed.;1|The song was sung by Latha.|Latha sang the song.|Latha sings the song.|Latha has sung the song.|Latha was singing the song.;1|The thief is being chased by the police.|The police are chasing the thief.|The police chased the thief.|The police have chased the thief.|The police were chasing the thief.;2|He said, "I am tired."|He said that he was tired.|He said that I am tired.|He said that he is being tired.|He told that he has tired.;2|She said to me, "Where do you live?"|She asked me where I lived.|She asked me where did I live.|She told me where I live.|She asked me where do you live.;2|The teacher said, "The earth moves round the sun."|The teacher said that the earth moves round the sun.|The teacher said that the earth had moved round the sun.|The teacher asked that the earth moves round the sun.|The teacher said that the earth was moved round the sun.;2|Ravi said, "I will come tomorrow."|Ravi said that he would come the next day.|Ravi said that he will come tomorrow.|Ravi said that I would come the next day.|Ravi told that he comes the next day.;2|Mother said to him, "Do not go out."|Mother told him not to go out.|Mother told him to not going out.|Mother said him that do not go out.|Mother asked him did not go out.`.split(';');
+  V.forEach((v,i)=>{const [k,s,...o]=v.split('|'),a=(i*7+2)%4,w=o.slice(1);w.splice(a,0,o[0]);
+    add('vn',[[`Change into passive voice: ${s}`,`Passive voice में बदलें: ${s}`,`Passive voice లోకి మార్చండి: ${s}`],[`Change into active voice: ${s}`,`Active voice में बदलें: ${s}`,`Active voice లోకి మార్చండి: ${s}`],[`Change into indirect speech: ${s}`,`Indirect speech में बदलें: ${s}`,`Indirect speech లోకి మార్చండి: ${s}`]][+k],w,a,o[0])});
+})();
+
+/* ---------- banking awareness and computer basics: question|right|wrong|wrong|wrong ---------- */
+tpn('ba','Banking awareness','बैंकिंग जागरूकता','బ్యాంకింగ్ అవగాహన');tpn('co','Computer basics','कंप्यूटर','కంప్యూటర్');
+(()=>{
+  const add=(s,tp,list,base)=>list.split(';').forEach((row,i)=>{const [q,...o]=row.split('|'),a=(i*5+base)%4,w=o.slice(1);w.splice(a,0,o[0]);const x=[q,w,`${q} — ${o[0]}.`];Q.push({s,tp,a,en:x,hi:[q,null,x[2]],te:[q,null,x[2]]})});
+  add('Economy','ba',`Which institution is the banker to the Government of India?|Reserve Bank of India|State Bank of India|NABARD|SEBI;Which institution issues currency notes of ₹2 and above in India?|Reserve Bank of India|Ministry of Finance|State Bank of India|NITI Aayog;What does NEFT stand for?|National Electronic Funds Transfer|National Easy Fund Transaction|New Electronic Finance Transfer|National Electronic Foreign Trade;Which system settles large-value transfers one by one in real time?|RTGS|NEFT|ECS|MICR;What is the minimum amount for an RTGS transfer?|₹2 lakh|₹10,000|₹1 lakh|₹10 lakh;UPI in India was developed by:|NPCI|SEBI|IRDAI|SIDBI;What does KYC stand for?|Know Your Customer|Keep Your Cash|Know Your Credit|Key Yearly Certificate;What does NPA mean in banking?|Non-Performing Asset|Net Profit Amount|National Payment Agency|New Pension Account;A loan becomes non-performing when interest or principal is overdue for more than:|90 days|30 days|60 days|180 days;What does IFSC identify?|A bank branch for electronic transfers|A customer’s income|A cheque’s amount|A currency’s rate;How many characters does an IFSC code have?|11|9|10|16;MICR code on a cheque has how many digits?|9|11|6|12;Which body insures bank deposits in India?|DICGC|IRDAI|NABARD|EXIM Bank;Up to what amount is a depositor’s money in one bank insured by DICGC?|₹5 lakh|₹1 lakh|₹2 lakh|₹10 lakh;The rate at which the RBI borrows from banks is the:|Reverse repo rate|Repo rate|Bank rate|Base rate;SLR stands for:|Statutory Liquidity Ratio|Standard Lending Rate|State Loan Reserve|Statutory Lending Ratio;Which is the apex bank for agriculture and rural development?|NABARD|SIDBI|NHB|EXIM Bank;SIDBI mainly supports:|Micro, small and medium enterprises|Foreign governments|Stock brokers|Large insurers;A savings account and a current account are both types of:|Demand deposit|Term deposit|Loan|Bond;Which account is meant mainly for businesses and usually pays no interest?|Current account|Savings account|Fixed deposit|Recurring deposit;Monetary policy in India is decided by the:|Monetary Policy Committee of the RBI|Finance Commission|Parliament|SEBI;The Monetary Policy Committee has how many members?|6|5|7|12;CIBIL is known for:|Credit scores|Printing notes|Insuring deposits|Stock trading;Which of these is a money market instrument?|Treasury bill|Equity share|Debenture of 10 years|Real estate`,1);
+  add('Computer','co',`What does CPU stand for?|Central Processing Unit|Computer Personal Unit|Central Program Utility|Control Processing User;Which memory loses its contents when power is off?|RAM|ROM|Hard disk|Flash drive;1 kilobyte is equal to:|1024 bytes|1000 bits|1024 bits|100 bytes;One byte has how many bits?|8|4|16|2;Which of these is an input device?|Keyboard|Monitor|Printer|Speaker;Which of these is an operating system?|Linux|MS Excel|Google Chrome|Photoshop;The shortcut to copy selected text is:|Ctrl + C|Ctrl + V|Ctrl + X|Ctrl + Z;The shortcut to undo the last action is:|Ctrl + Z|Ctrl + Y|Ctrl + P|Ctrl + A;HTTP stands for:|HyperText Transfer Protocol|High Transfer Text Program|Hyper Terminal Tracing Protocol|Home Tool Transfer Protocol;Which device connects different networks and directs data between them?|Router|Scanner|Plotter|Webcam;A program that pretends to be useful but harms the computer is called a:|Trojan horse|Firewall|Compiler|Driver;Phishing is:|Tricking people into giving private details|Cooling a processor|Backing up files|Compressing images;What does a firewall do?|Filters network traffic|Prints documents|Increases screen size|Stores passwords on paper;Which file extension is used by MS Excel workbooks?|.xlsx|.docx|.pptx|.txt;The brain of the computer is often said to be the:|CPU|Monitor|Mouse|UPS;Which of these is secondary storage?|Solid state drive|Cache|Register|RAM;LAN stands for:|Local Area Network|Large Access Node|Long Area Network|Local Access Number;A compiler:|Translates source code into machine code|Removes viruses|Draws graphics|Connects to the internet`,2);
+})();
+
+/* ---------- more Quant and Reasoning templates (added at the end, so saved ids keep their meaning) ---------- */
+const tri3=(a,en,o,hi,te)=>({a,en:[en[0],o,en[1]],hi:[hi[0],null,hi[1]],te:[te[0],null,te[1]]});
+/* options that are words: the same order in each language */
+const wordQ=(r,ans,all,en,hi,te)=>{const ix=shR(r,[ans,...shR(r,all.map((_,i)=>i).filter(i=>i!==ans)).slice(0,3)]),o=j=>ix.map(i=>all[i][j]);return{a:ix.indexOf(ans),en:[en[0],o(0),en[1]],hi:[hi[0],o(1),hi[1]],te:[te[0],o(2),te[1]]}};
+const sq=(b,c,v)=>`${v}² ${b<0?'−':'+'} ${Math.abs(b)===1?'':Math.abs(b)}${v} ${c<0?'−':'+'} ${Math.abs(c)} = 0`;
+const REL=[['x > y','x > y','x > y'],['x ≥ y','x ≥ y','x ≥ y'],['x < y','x < y','x < y'],['x ≤ y','x ≤ y','x ≤ y'],['x = y, or no relation can be fixed','x = y या संबंध तय नहीं','x = y లేదా సంబంధం చెప్పలేం']];
+GQ.push(
+ r=>{const nz=()=>pk(r,[-7,-6,-5,-4,-3,-2,2,3,4,5,6,7]),X=[nz(),nz()],Y=[nz(),nz()];if(X[0]+X[1]===0)X[1]=X[0];if(Y[0]+Y[1]===0)Y[1]=Y[0];
+  const d=X.flatMap(x=>Y.map(y=>Math.sign(x-y))),ans=d.every(v=>v>0)?0:d.every(v=>v>=0)&&d.some(v=>v>0)?1:d.every(v=>v<0)?2:d.every(v=>v<=0)&&d.some(v=>v<0)?3:4;
+  const e1=sq(-(X[0]+X[1]),X[0]*X[1],'x'),e2=sq(-(Y[0]+Y[1]),Y[0]*Y[1],'y'),ex=`x = ${X.join(', ')}; y = ${Y.join(', ')}`;
+  return wordQ(r,ans,REL,[`I. ${e1}<br>II. ${e2}<br>What is the relation between x and y?`,ex],[`I. ${e1}<br>II. ${e2}<br>x और y में क्या संबंध है?`,ex],[`I. ${e1}<br>II. ${e2}<br>x, y మధ్య సంబంధం ఏమిటి?`,ex])},
+ r=>{const k=ri(r,3,15),x=k*k-2;return G(mc(r,x,[k*k,k*k+2,2*k]),[`If x + 1/x = ${k}, find x² + 1/x².`,`x² + 1/x² = ${k}² − 2 = ${x}.`],[`यदि x + 1/x = ${k} हो, तो x² + 1/x² ज्ञात करें।`,`x² + 1/x² = ${k}² − 2 = ${x}।`],[`x + 1/x = ${k} అయితే, x² + 1/x² ఎంత?`,`x² + 1/x² = ${k}² − 2 = ${x}.`])},
+ r=>{const [a,b,c]=pk(r,[[1,2,3],[2,3,4],[3,4,5],[1,1,2],[2,3,5],[1,4,5],[4,5,6],[2,3,7],[5,6,7],[1,3,5]]),s=a+b+c,x=180*c/s,R=`${a}:${b}:${c}`;
+  return G(mc(r,Math.round(x),[Math.round(180*b/s),Math.round(180*a/s),Math.round(x)+10],v=>v+'°'),[`The angles of a triangle are in the ratio ${R}. What is the largest angle?`,`Largest = 180 × ${c}/${s} = ${x}°.`],[`एक त्रिभुज के कोण ${R} के अनुपात में हैं। सबसे बड़ा कोण कितना है?`,`सबसे बड़ा = 180 × ${c}/${s} = ${x}°।`],[`త్రిభుజ కోణాలు ${R} నిష్పత్తిలో ఉన్నాయి. అతిపెద్ద కోణం ఎంత?`,`అతిపెద్దది = 180 × ${c}/${s} = ${x}°.`])},
+ r=>{const a=2*ri(r,1,6),b=ri(r,1,9),c=2*ri(r,1,6),x=a/2+b+c/2,e=`${a} sin 30° + ${b} tan 45° + ${c} cos 60°`,w=`sin 30° = ½, tan 45° = 1, cos 60° = ½: ${a/2} + ${b} + ${c/2} = ${x}`;
+  return G(mc(r,x,[a+b+c,x+1,x-1]),[`Find the value of ${e}.`,w+'.'],[`${e} का मान ज्ञात करें।`,w+'।'],[`${e} విలువ ఎంత?`,w+'.'])},
+ r=>{const d=pk(r,[3,4,6,8,9,11]),ans=d*ri(r,120,900),o=[];while(o.length<3){const v=ri(r,1000,9000);if(v%d&&!o.includes(v))o.push(v)}
+  return G(pickSet(r,ans,o),[`Which of these numbers is exactly divisible by ${d}?`,`${ans} = ${d} × ${ans/d}.`],[`इनमें से कौन सी संख्या ${d} से पूरी तरह विभाज्य है?`,`${ans} = ${d} × ${ans/d}।`],[`వీటిలో ఏ సంఖ్య ${d}తో నిశ్శేషంగా భాగించబడుతుంది?`,`${ans} = ${d} × ${ans/d}.`])},
+ r=>{const b=ri(r,8,25),s=ri(r,2,6),D=b+s,U=b-s;return G(mc(r,b,[s,D,U]),[`A boat goes ${D} km/h downstream and ${U} km/h upstream. What is its speed in still water (km/h)?`,`(${D} + ${U}) / 2 = ${b}.`],[`एक नाव धारा की दिशा में ${D} किमी/घंटा और विपरीत ${U} किमी/घंटा चलती है। शांत जल में उसकी चाल (किमी/घंटा) क्या है?`,`(${D} + ${U}) / 2 = ${b}।`],[`ఒక పడవ ప్రవాహ దిశలో ${D} కి.మీ/గం, ఎదురుగా ${U} కి.మీ/గం వెళ్తుంది. నిశ్చల నీటిలో దాని వేగం (కి.మీ/గం) ఎంత?`,`(${D} + ${U}) / 2 = ${b}.`])},
+ r=>{const [a,b,T]=pk(r,[[4,6,12],[6,8,24],[10,15,30],[8,12,24],[12,20,30],[5,10,10],[9,12,36],[15,20,60],[12,18,36],[6,9,18]]);
+  return G(mc(r,T,[a+b,b-a,T+2]),[`A pipe fills a tank in ${a} hours and another empties it in ${b} hours. If both are open, in how many hours will the empty tank fill?`,`1/${a} − 1/${b} = 1/${T}, so ${T} hours.`],[`एक पाइप टंकी को ${a} घंटे में भरता है और दूसरा ${b} घंटे में खाली करता है। दोनों खुले हों तो खाली टंकी कितने घंटे में भरेगी?`,`1/${a} − 1/${b} = 1/${T}, इसलिए ${T} घंटे।`],[`ఒక పైపు ట్యాంకును ${a} గంటల్లో నింపుతుంది, మరొకటి ${b} గంటల్లో ఖాళీ చేస్తుంది. రెండూ తెరిస్తే ఖాళీ ట్యాంకు ఎన్ని గంటల్లో నిండుతుంది?`,`1/${a} − 1/${b} = 1/${T}, కాబట్టి ${T} గంటలు.`])},
+ r=>{const [p,q]=pk(r,[[2,3],[3,4],[4,5],[3,5],[5,7]]),m=pk(r,[4,6,8,9]),a=p*1000,b=q*1000,u=a*12,v=b*m,g=gcd(u,v),A=u/g,B=v/g,k=100*ri(r,2,30),P=(A+B)*k,x=A*k;
+  return G(mc(r,x,[B*k,P/2,x+k],inr),[`A invests ${inr(a)} for 12 months and B invests ${inr(b)} for ${m} months. The profit is ${inr(P)}. What is A’s share?`,`Ratio = ${a}×12 : ${b}×${m} = ${A}:${B}. A’s share = ${inr(x)}.`],[`A ने ${inr(a)} 12 महीने और B ने ${inr(b)} ${m} महीने के लिए लगाए। लाभ ${inr(P)} है। A का हिस्सा कितना है?`,`अनुपात = ${a}×12 : ${b}×${m} = ${A}:${B}। A का हिस्सा = ${inr(x)}।`],[`A ${inr(a)}ను 12 నెలలు, B ${inr(b)}ను ${m} నెలలు పెట్టుబడి పెట్టారు. లాభం ${inr(P)}. A వాటా ఎంత?`,`నిష్పత్తి = ${a}×12 : ${b}×${m} = ${A}:${B}. A వాటా = ${inr(x)}.`])},
+ r=>{const [m,w,n]=pk(r,[[3,1,2],[4,1,3],[5,1,3],[7,3,1],[5,2,2],[7,2,3]]),k=n*ri(r,2,8),L=(m+w)*k,add=m*k/n-w*k;
+  return G(mc(r,add,[add+k,k,add+2]),[`${L} litres of a mixture has milk and water in the ratio ${m}:${w}. How much water (litres) must be added to make the ratio ${n}:1?`,`Milk = ${m*k} L. New water = ${m*k}/${n} = ${m*k/n} L, so add ${add} L.`],[`${L} लीटर मिश्रण में दूध और पानी ${m}:${w} में हैं। अनुपात ${n}:1 करने के लिए कितना पानी (लीटर) मिलाना होगा?`,`दूध = ${m*k} ली। नया पानी = ${m*k/n} ली, इसलिए ${add} ली मिलाएँ।`],[`${L} లీటర్ల మిశ్రమంలో పాలు, నీరు ${m}:${w} నిష్పత్తిలో ఉన్నాయి. నిష్పత్తి ${n}:1 కావాలంటే ఎంత నీరు (లీటర్లు) కలపాలి?`,`పాలు = ${m*k} లీ. కొత్త నీరు = ${m*k/n} లీ, కాబట్టి ${add} లీ కలపాలి.`])},
+ r=>{const a=ri(r,2,9),b=ri(r,2,9),f=(n,d)=>{const g=gcd(n,d);return n/g+'/'+d/g},ans=f(a,a+b),o=[...new Set([f(b,a+b),f(a,a+b+1),f(1,a+b),f(a,a+b+2),f(a+1,a+b+1),f(1,a+b+3)])].filter(x=>x!==ans).slice(0,3);
+  return G(pickSet(r,ans,o),[`A bag has ${a} red and ${b} blue balls. One ball is drawn at random. What is the probability that it is red?`,`${a} / (${a} + ${b}) = ${ans}.`],[`एक थैले में ${a} लाल और ${b} नीली गेंदें हैं। एक गेंद निकाली गई। उसके लाल होने की प्रायिकता क्या है?`,`${a} / (${a} + ${b}) = ${ans}।`],[`ఒక సంచిలో ${a} ఎర్ర, ${b} నీలం బంతులు ఉన్నాయి. ఒక బంతి తీశారు. అది ఎరుపు కావడానికి సంభావ్యత ఎంత?`,`${a} / (${a} + ${b}) = ${ans}.`])}
+);
+GTP.Q.push(['Quadratic equations','द्विघात समीकरण','వర్గ సమీకరణాలు'],['Algebra','बीजगणित','బీజగణితం'],['Geometry','ज्यामिति','రేఖాగణితం'],['Trigonometry','त्रिकोणमिति','త్రికోణమితి'],['Number system','संख्या पद्धति','సంఖ్యా వ్యవస్థ'],['Boats and streams','नाव और धारा','పడవలు-ప్రవాహాలు'],['Pipes and cisterns','पाइप और टंकी','పైపులు-ట్యాంకులు'],['Partnership','साझेदारी','భాగస్వామ్యం'],['Mixtures','मिश्रण','మిశ్రమాలు'],['Probability','प्रायिकता','సంభావ్యత']);
+
+/* syllogism: a model is any choice of non-empty regions of three sets; a conclusion follows if it holds in every model that satisfies the statements */
+const TERMS=[['pens','कलम','కలాలు'],['books','किताबें','పుస్తకాలు'],['chairs','कुर्सियाँ','కుర్చీలు'],['cars','कारें','కార్లు'],['trees','पेड़','చెట్లు'],['birds','पक्षी','పక్షులు'],['rivers','नदियाँ','నదులు'],['stones','पत्थर','రాళ్లు'],['doctors','डॉक्टर','వైద్యులు'],['singers','गायक','గాయకులు']];
+const holds=(m,[q,x,y])=>{let both=false,only=false;for(let g=0;g<8;g++)if(m>>g&1&&g>>x&1){if(g>>y&1)both=true;else only=true}return q===0?!only:q===1?!both:q===2?both:only};
+const MODELS=(()=>{const out=[];for(let m=1;m<256;m++){const has=[0,1,2].every(x=>{for(let g=0;g<8;g++)if(m>>g&1&&g>>x&1)return true;return false});if(has)out.push(m)}return out})();
+const stmt=([q,x,y],T,j)=>{const a=T[x][j],b=T[y][j];return j===0?[`All ${a} are ${b}.`,`No ${a} are ${b}.`,`Some ${a} are ${b}.`,`Some ${a} are not ${b}.`][q]:j===1?[`सभी ${a}, ${b} हैं।`,`कोई भी ${a}, ${b} नहीं हैं।`,`कुछ ${a}, ${b} हैं।`,`कुछ ${a}, ${b} नहीं हैं।`][q]:[`అన్ని ${a} ${b}.`,`ఏ ${a} కూడా ${b} కావు.`,`కొన్ని ${a} ${b}.`,`కొన్ని ${a} ${b} కావు.`][q]};
+const CONC=[['Only I follows','केवल I सही','I మాత్రమే'],['Only II follows','केवल II सही','II మాత్రమే'],['Both I and II follow','I और II दोनों','I, II రెండూ'],['Neither I nor II follows','न I न II','I, II ఏవీ కావు'],['Either I or II follows','या I या II','I లేదా II']];
+const verdict=(a,b,either)=>a&&b?2:a?0:b?1:either?4:3;
+GR.push(
+ r=>{let p,c,good,f1,f2,either;const T=shR(r,TERMS).slice(0,3);
+  for(let j=0;j<200;j++){p=[[ri(r,0,3),0,1],[ri(r,0,3),1,2]];good=MODELS.filter(m=>p.every(s=>holds(m,s)));if(!good.length)continue;
+   const d=shR(r,[[0,2],[2,0]])[0];c=[[ri(r,0,3),...d],[ri(r,0,3),...shR(r,[[0,2],[2,0]])[0]]];
+   if(r()<.2)c=[[1,0,2],[2,0,2]];
+   if(String(c[0])!==String(c[1]))break}
+  f1=good.every(m=>holds(m,c[0]));f2=good.every(m=>holds(m,c[1]));
+  either=!f1&&!f2&&c[0][1]===c[1][1]&&c[0][2]===c[1][2]&&c[0][0]+c[1][0]===3&&good.every(m=>holds(m,c[0])||holds(m,c[1]));
+  const body=(j,h1,h2)=>`${h1}: ${p.map(s=>stmt(s,T,j)).join(' ')}<br>${h2}:<br>I. ${stmt(c[0],T,j)}<br>II. ${stmt(c[1],T,j)}`;
+  return wordQ(r,verdict(f1,f2,either),CONC,[body(0,'Statements','Conclusions'),`I ${f1?'follows':'does not follow'}; II ${f2?'follows':'does not follow'}${either?', but one of the two must be true':''}.`],[body(1,'कथन','निष्कर्ष'),`I ${f1?'सही':'सही नहीं'}; II ${f2?'सही':'सही नहीं'}${either?', पर दोनों में से एक अवश्य सत्य है':''}।`],[body(2,'ప్రకటనలు','నిర్ధారణలు'),`I ${f1?'అనుసరిస్తుంది':'అనుసరించదు'}; II ${f2?'అనుసరిస్తుంది':'అనుసరించదు'}${either?', కానీ రెండింటిలో ఒకటి తప్పక నిజం':''}.`])},
+ r=>{const N=shR(r,['A','B','C','D','E','K','M','P','Q','T']).slice(0,4),OP=['>','≥','=','≤','<'],test=(x,o,y)=>[x>y,x>=y,x===y,x<=y,x<y][o];
+  const ops=[0,1,2].map(()=>ri(r,0,4)),all=[];for(let v=0;v<256;v++){const x=[0,1,2,3].map(i=>v>>2*i&3);if(ops.every((o,i)=>test(x[i],o,x[i+1])))all.push(x)}
+  const pair=()=>{const i=ri(r,0,3);let j=ri(r,0,2);if(j>=i)j++;return[i,j]};let c=[pair(),pair()].map(([i,j])=>[i,ri(r,0,4),j]);
+  if(r()<.2){const [i,j]=pair();c=[[i,0,j],[i,3,j]]}
+  if(String(c[0])===String(c[1]))c[1]=[c[1][2],c[1][1],c[1][0]];
+  const f=c.map(([i,o,j])=>all.every(x=>test(x[i],o,x[j]))),[a,b]=c,comp=(a[1]===0&&b[1]===3)||(a[1]===3&&b[1]===0)||(a[1]===1&&b[1]===4)||(a[1]===4&&b[1]===1);
+  const either=!f[0]&&!f[1]&&a[0]===b[0]&&a[2]===b[2]&&comp;
+  const line=N[0]+ops.map((o,i)=>` ${OP[o]} ${N[i+1]}`).join(''),cs=c.map(([i,o,j],k)=>`${k?'II':'I'}. ${N[i]} ${OP[o]} ${N[j]}`).join('<br>'),ex=`I ${f[0]?'✓':'✗'}, II ${f[1]?'✓':'✗'}${either?' (I / II)':''}: ${line}.`;
+  return wordQ(r,verdict(f[0],f[1],either),CONC,[`Statement: ${line}<br>Conclusions:<br>${cs}`,ex],[`कथन: ${line}<br>निष्कर्ष:<br>${cs}`,ex],[`ప్రకటన: ${line}<br>నిర్ధారణలు:<br>${cs}`,ex])},
+ r=>{const W=[['Father','पिता','తండ్రి'],['Mother','माता','తల్లి'],['Son','पुत्र','కొడుకు'],['Daughter','पुत्री','కూతురు'],['Uncle','चाचा / मामा','బాబాయి / మామయ్య'],['Aunt','बुआ / मौसी','అత్త / పిన్ని'],['Grandfather','दादा / नाना','తాత'],['Grandmother','दादी / नानी','అమ్మమ్మ / నాన్నమ్మ'],['Nephew','भतीजा / भांजा','మేనల్లుడు / కొడుకు వరస'],['Niece','भतीजी / भांजी','మేనకోడలు / కూతురు వరస'],['Brother','भाई','సోదరుడు'],['Sister','बहन','సోదరి']];
+  const R={f:['the father of','का पिता है','తండ్రి'],m:['the mother of','की माता है','తల్లి'],b:['the brother of','का भाई है','సోదరుడు'],s:['the sister of','की बहन है','సోదరి'],n:['the son of','का पुत्र है','కొడుకు'],d:['the daughter of','की पुत्री है','కూతురు']};
+  const [r1,r2,ans]=pk(r,[['f','s',0],['m','b',1],['f','f',6],['f','m',6],['m','m',7],['m','f',7],['b','f',4],['b','m',4],['s','f',5],['s','m',5],['n','b',8],['n','s',8],['d','b',9],['d','s',9],['b','s',10],['b','b',10],['s','b',11],['s','s',11]]);
+  const [P,Q_,S]=shR(r,['P','Q','R','S','T','M','K']);const en=`${P} is ${R[r1][0]} ${Q_}. ${Q_} is ${R[r2][0]} ${S}. How is ${P} related to ${S}?`,hi=`${P}, ${Q_} ${R[r1][1]}। ${Q_}, ${S} ${R[r2][1]}। ${P} का ${S} से क्या संबंध है?`,te=`${P}, ${Q_}కు ${R[r1][2]}. ${Q_}, ${S}కు ${R[r2][2]}. ${S}కు ${P} ఏమవుతారు?`;
+  const ex=`${P} → ${Q_} → ${S}`;return wordQ(r,ans,W,[en,ex],[hi,ex],[te,ex])},
+ r=>{const both=ri(r,3,15),a=both+ri(r,8,30),b=both+ri(r,8,30),none=ri(r,4,20),T=a+b-both+none,w=`${T} − (${a} + ${b} − ${both}) = ${none}`;
+  return G(mc(r,none,[T-a-b>0?T-a-b:none+both,none+5,T-a]),[`In a class of ${T}, ${a} like cricket, ${b} like football and ${both} like both. How many like neither?`,w+'.'],[`${T} छात्रों की कक्षा में ${a} को क्रिकेट, ${b} को फ़ुटबॉल और ${both} को दोनों पसंद हैं। कितनों को कोई पसंद नहीं?`,w+'।'],[`${T} మంది తరగతిలో ${a} మందికి క్రికెట్, ${b} మందికి ఫుట్‌బాల్, ${both} మందికి రెండూ ఇష్టం. ఎంత మందికి ఏదీ ఇష్టం లేదు?`,w+'.'])},
+ r=>{const step=pk(r,[45,90,135]),dstep=pk(r,[1,3]),a0=45*ri(r,0,7),c0=ri(r,0,3),P=[[11,11],[49,11],[49,49],[11,49]];
+  const fig=(a,c,label)=>`<svg width="60" height="60" viewBox="0 0 60 60" role="img" aria-label="${label}" style="vertical-align:middle;margin:2px"><rect x="1" y="1" width="58" height="58" fill="none" stroke="currentColor" stroke-width="2"/><g transform="rotate(${a%360} 30 30)" stroke="currentColor" stroke-width="3" fill="none"><path d="M30 44V16M23 24l7-8 7 8"/></g><circle cx="${P[c%4][0]}" cy="${P[c%4][1]}" r="5" fill="currentColor"/></svg>`;
+  const lab=(a,c)=>`arrow ${a%360} degrees, dot ${['top left','top right','bottom right','bottom left'][c%4]}`;
+  const term=i=>[a0+i*step,c0+i*dstep],ser=[0,1,2].map(i=>fig(...term(i),lab(...term(i)))).join(''),[A,C]=term(3);
+  const ix=pickSet(r,0,[1,2,3]),alt=[[A,C],[A+90,C],[A,C+2],[A+180,C+1]],o=ix.o.map(j=>fig(...alt[+j],lab(...alt[+j])));
+  const ex=`Arrow turns ${step}° clockwise and the dot moves ${dstep===1?'one corner clockwise':'one corner anticlockwise'} each time.`;
+  return{a:ix.a,en:[`Which figure comes next?<br>${ser} ?`,o,ex],hi:[`अगली आकृति कौन सी होगी?<br>${ser} ?`,null,`हर बार तीर ${step}° घड़ी की दिशा में घूमता है और बिंदु एक कोना ${dstep===1?'आगे':'पीछे'} जाता है।`],te:[`తర్వాతి చిత్రం ఏది?<br>${ser} ?`,null,`ప్రతిసారీ బాణం ${step}° సవ్యదిశలో తిరుగుతుంది, చుక్క ఒక మూల ${dstep===1?'ముందుకు':'వెనక్కి'} జరుగుతుంది.`]}},
+ r=>{const mir=c=>c.map(i=>i-i%3+2-i%3),flip=c=>c.map(i=>6-i+2*(i%3)),key=c=>c.slice().sort((a,b)=>a-b).join();let c,v;
+  for(;;){c=shR(r,[0,1,2,3,4,5,6,7,8]).slice(0,4);v=[mir(c),c,flip(c),flip(mir(c))];if(new Set(v.map(key)).size===4)break}
+  const fig=x=>`<svg width="56" height="56" viewBox="0 0 60 60" role="img" aria-label="filled cells ${x.map(i=>i+1).sort().join(' ')}" style="vertical-align:middle;margin:2px">${[...Array(9).keys()].map(i=>`<rect x="${i%3*19+2}" y="${Math.floor(i/3)*19+2}" width="18" height="18" fill="${x.includes(i)?'currentColor':'none'}" stroke="currentColor"/>`).join('')}</svg>`;
+  const m=pickSet(r,0,[1,2,3]),o=m.o.map(j=>fig(v[+j]));
+  return{a:m.a,en:[`Choose the mirror image (mirror on the right side):<br>${fig(c)}`,o,'Left and right swap; top and bottom stay.'],hi:[`दर्पण प्रतिबिंब चुनें (दर्पण दाईं ओर):<br>${fig(c)}`,null,'बायाँ-दायाँ बदलता है; ऊपर-नीचे वही रहता है।'],te:[`అద్దంలో ప్రతిబింబం ఎంచుకోండి (అద్దం కుడివైపు):<br>${fig(c)}`,null,'ఎడమ-కుడి మారతాయి; పైన-కింద మారవు.']}}
+);
+GTP.R.push(['Syllogism','न्याय निगमन','సిలాజిజం'],['Inequality','असमानता','అసమానతలు'],['Blood relations','रक्त संबंध','రక్త సంబంధాలు'],['Venn diagrams','वेन आरेख','వెన్ చిత్రాలు'],['Figure series','आकृति श्रृंखला','చిత్ర శ్రేణి'],['Mirror images','दर्पण प्रतिबिंब','అద్దం ప్రతిబింబాలు']);
+
+/* which templates each exam asks */
+const ALL_Q=[...GQ.keys()],ALL_R=[...GR.keys()];
+const EXT={ssc:{Q:ALL_Q.filter(i=>i!==16),R:ALL_R.filter(i=>i!==11)},bank:{Q:ALL_Q.filter(i=>![18,19].includes(i)),R:ALL_R.filter(i=>![5,13,14,15].includes(i))},rrb:{Q:ALL_Q.filter(i=>i!==16),R:ALL_R.filter(i=>i!==11)}};
+
+/* ---------- data interpretation sets ---------- */
+const DI=new Map();
+function diSet(seed){
+  if(DI.has(seed))return DI.get(seed);
+  const r=rng(seed),Y=[2021,2022,2023,2024,2025],A=Y.map(()=>10*ri(r,12,60)),B=Y.map(()=>10*ri(r,12,60));
+  const fix=v=>{const m=v.reduce((a,b)=>a+b)%50;v[4]+=50-m};fix(B);
+  const sum=v=>v.reduce((a,b)=>a+b),tot=Y.map((_,i)=>A[i]+B[i]);while(tot.filter(x=>x===Math.max(...tot)).length>1){A[0]+=10;tot[0]+=10}
+  const best=tot.indexOf(Math.max(...tot)),i=ri(r,0,4),j=(i+1+ri(r,0,3))%5,g=gcd(A[i],B[i]),rat=`${A[i]/g}:${B[i]/g}`;
+  const rats=[...new Set([`${B[i]/g}:${A[i]/g}`,`${A[i]/g+1}:${B[i]/g}`,`${A[i]/g}:${B[i]/g+1}`,`${A[i]/g+2}:${B[i]/g+1}`])].filter(x=>x!==rat).slice(0,3);
+  const table=(h,n1,n2,yr)=>`<table class="di"><thead><tr><th>${yr}</th><th>${n1}</th><th>${n2}</th></tr></thead><tbody>${Y.map((y,k)=>`<tr><th>${y}</th><td>${A[k]}</td><td>${B[k]}</td></tr>`).join('')}</tbody></table>`;
+  const box={en:`<div class="pzd"><em>Sales of two shops (in units).</em>${table(0,'Shop A','Shop B','Year')}</div>`,hi:`<div class="pzd"><em>दो दुकानों की बिक्री (इकाई में)।</em>${table(0,'दुकान A','दुकान B','वर्ष')}</div>`,te:`<div class="pzd"><em>రెండు దుకాణాల అమ్మకాలు (యూనిట్లలో).</em>${table(0,'దుకాణం A','దుకాణం B','సంవత్సరం')}</div>`};
+  const avg=sum(B)/5,d=Math.abs(sum(A)-sum(B));
+  const qs=[
+   [mc(r,sum(A),[sum(B),sum(A)+100,sum(A)-50]),['What are the total sales of Shop A over the five years?','पाँच वर्षों में दुकान A की कुल बिक्री कितनी है?','ఐదేళ్లలో దుకాణం A మొత్తం అమ్మకాలు ఎంత?'],A.join(' + ')+' = '+sum(A)],
+   [mc(r,avg,[avg+10,avg-10,avg+20]),['What are the average yearly sales of Shop B?','दुकान B की औसत वार्षिक बिक्री कितनी है?','దుకాణం B సగటు వార్షిక అమ్మకాలు ఎంత?'],`${sum(B)} / 5 = ${avg}`],
+   [mc(r,d||10*ri(r,1,9),[d+100,d+50,d+20]),d?['By how much do the five-year totals of the two shops differ?','दोनों दुकानों की पाँच वर्ष की कुल बिक्री में कितना अंतर है?','రెండు దుకాణాల ఐదేళ్ల మొత్తాల తేడా ఎంత?']:[`What is |A − B| in ${Y[i]}?`,`${Y[i]} में |A − B| कितना है?`,`${Y[i]}లో |A − B| ఎంత?`],`|${sum(A)} − ${sum(B)}| = ${d}`],
+   [pickSet(r,rat,rats),[`What is the ratio of Shop A’s sales to Shop B’s in ${Y[i]}?`,`${Y[i]} में दुकान A और B की बिक्री का अनुपात क्या है?`,`${Y[i]}లో దుకాణం A, B అమ్మకాల నిష్పత్తి ఎంత?`],`${A[i]}:${B[i]} = ${rat}`],
+   [pickSet(r,Y[best],shR(r,Y.filter(y=>y!==Y[best])).slice(0,3)),['In which year were the combined sales highest?','किस वर्ष कुल (दोनों) बिक्री सबसे अधिक थी?','ఏ సంవత్సరంలో ఉమ్మడి అమ్మకాలు అత్యధికం?'],Y.map((y,k)=>y+': '+tot[k]).join(', ')]];
+  if(!d)qs[2][0]=mc(r,Math.abs(A[i]-B[i])||0,[10,20,30]),qs[2][2]=`|${A[i]} − ${B[i]}|`;
+  const out=qs.map(([m,q,ex])=>({s:'Quant',tp:'di',a:m.a,en:[box.en+`<b>${q[0]}</b>`,m.o,ex+'.'],hi:[box.hi+`<b>${q[1]}</b>`,null,ex+'।'],te:[box.te+`<b>${q[2]}</b>`,null,ex+'.']}));
+  DI.set(seed,out);return out;
+}
+tpn('di','Data interpretation','आँकड़ा निर्वचन','డేటా ఇంటర్‌ప్రిటేషన్');
+
+for(const g in GTP)GTP[g].forEach((x,k)=>tpn(g+k,...x));
+
+/* ---------- revision notes ---------- */
+const NOTES=[
+ [['Percentage, profit and interest','प्रतिशत, लाभ और ब्याज','శాతం, లాభం, వడ్డీ'],['Profit % = (SP − CP) / CP × 100','SP after discount = MP × (100 − d) / 100','Simple interest = P × R × T / 100','Compound amount = P (1 + R/100)ⁿ','Change of +x% then −x% = a fall of x²/100 %']],
+ [['Time, work and speed','समय, कार्य और चाल','కాలం, పని, వేగం'],['A and B together: ab / (a + b) days','km/h × 5/18 = m/s','Average speed over equal distances = 2xy / (x + y)','Boat speed = (down + up) / 2; stream = (down − up) / 2','Train crossing a platform covers train + platform length']],
+ [['Algebra and numbers','बीजगणित और संख्याएँ','బీజగణితం, సంఖ్యలు'],['(a + b)² = a² + 2ab + b²','a² − b² = (a + b)(a − b)','a³ + b³ = (a + b)(a² − ab + b²)','HCF × LCM = product of two numbers','Divisible by 3 or 9: add the digits. By 11: difference of alternate digit sums']],
+ [['Geometry, mensuration and trigonometry','ज्यामिति और त्रिकोणमिति','రేఖాగణితం, త్రికోణమితి'],['Circle: area πr², circumference 2πr','Triangle: ½ × base × height; equilateral √3/4 a²','Cylinder volume πr²h; sphere 4/3 πr³; cone ⅓ πr²h','sin 30° = ½, sin 45° = 1/√2, sin 60° = √3/2','sin²θ + cos²θ = 1; 1 + tan²θ = sec²θ']],
+ [['Reasoning','तर्कशक्ति','రీజనింగ్'],['Letter positions: E5, J10, O15, T20, Y25; opposite letter = 27 − position','Ranking: total = left rank + right rank − 1','Clock angle = |30H − 5.5M|','Syllogism: check every possible diagram; "Some" never proves "All"','Puzzles: place the definite clues first, then draw cases']],
+ [['English grammar','अंग्रेज़ी व्याकरण','ఇంగ్లీష్ వ్యాకరణం'],['each, every, either, neither → singular verb','since + point of time; for + length of time','senior, junior, prefer → "to"','no sooner … than; hardly … when','advice, furniture, information have no plural']],
+ [['Current affairs: read at the source','समसामयिकी: मूल स्रोत पढ़ें','కరెంట్ అఫైర్స్: అసలు మూలం చదవండి'],['<a href="https://www.pib.gov.in" target="_blank" rel="noopener">Press Information Bureau (government announcements)</a>','<a href="https://www.rbi.org.in" target="_blank" rel="noopener">Reserve Bank of India (rates and banking news)</a>','<a href="https://www.newsonair.gov.in" target="_blank" rel="noopener">Akashvani news</a>']]
+];
+const NT=['Formulas and rules to revise','दोहराने के सूत्र और नियम','రివిజన్ కోసం సూత్రాలు, నియమాలు'];
+function drawNotes(){
+  const j=LI[lg()];if($('notes').dataset.l===lg())return;$('notes').dataset.l=lg();
+  $('notes').innerHTML=`<h3>${NT[j]}</h3>${NOTES.map(([h,l])=>`<details><summary>${h[j]}</summary><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul></details>`).join('')}`;
+}
 
 /* ---------- boot ---------- */
 applyText();
