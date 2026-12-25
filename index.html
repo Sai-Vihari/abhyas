@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Abhyas exam practice</title>
+<meta name="description" content="Free practice for SSC CGL, IBPS PO and RRB NTPC in English, Hindi and Telugu: mock tests, section timers, year-pattern papers and daily practice.">
+<meta property="og:title" content="Abhyas exam practice">
+<meta property="og:description" content="Free SSC, IBPS PO and RRB NTPC practice in English, Hindi and Telugu.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://sai-vihari.github.io/abhyas/icon-512.png">
+<meta name="theme-color" content="#c4302b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="claude:search" content="A simple practice app for SSC CGL, IBPS PO and RRB NTPC exams in India, in English, Hindi and Telugu. Full-length mock tests match the real paper's sections, question count and timing. Students follow a three-step daily plan, answer MCQs on an OMR-style sheet with explanations and read-aloud, take timed mock tests with negative marking, revise their saved mistakes, tick off the syllabus and follow year-wise links to previous papers from 2016 on official and free sites. Styled like a red-printed OMR answer sheet filled in with a blue pen.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&family=Noto+Sans+Telugu:wght@400;600;800&display=swap" rel="stylesheet">
@@ -266,6 +275,14 @@ header .in{display:flex;align-items:center;gap:12px 20px;padding:8px max(5vw,16p
 }
 @media(prefers-reduced-motion:reduce){.caside{transition:none}}
 
+.pzd{display:block;font-weight:400;font-size:.9em;margin-bottom:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px}
+.pzd ul{margin:6px 0 0;padding-inline-start:20px}.pzd li{margin:2px 0}
+.yp{margin-top:22px}.yp .yrs2{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.yp .yrs2 button{min-width:92px;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.yp .yrs2 span{font-size:12px;font-weight:400;color:var(--mute)}
+.anl{margin:16px 0;padding:14px;border:1px solid var(--line);border-radius:10px}.anl h4{margin:12px 0 6px}.anl ul{margin:0;padding-inline-start:20px}
+.tabs button:disabled{opacity:.45;cursor:default}
+
 /* onboarding */
 #onb{position:fixed;inset:0;z-index:20;background:var(--tint);overflow-y:auto}
 #onb .in{max-width:760px;padding:clamp(28px,6vw,64px) max(5vw,16px)}
@@ -356,6 +373,8 @@ footer p{font-size:15px}
         <h3 data-t="accTitle"></h3>
         <p class="small" id="weakNote" style="margin:0"></p>
         <div class="bars" id="acc"></div>
+        <div class="row"><button id="bkp" data-t="backupT"></button><button id="rst" data-t="restoreT"></button><input type="file" id="rstf" accept=".json,application/json" hidden></div>
+        <p class="small" data-t="backupNote" style="margin:0"></p>
         <button id="reset" data-t="clearAll"></button>
         <p class="small" id="resetMsg" hidden></p>
       </div>
@@ -384,7 +403,7 @@ en:{home:'Home',practice:'Practice',mock:'Mock test',revise:'Revise',plan:'Plan'
  answered:'questions answered',accuracy:'accuracy',streak:'day streak',startPractice:'Start practice',
  myExam:'My exam',all:'All',mistakes:'My mistakes',question:'Question',readAloud:'Read aloud',noVoice:'Your phone has no voice for this language.',
  next:'Next question',skip:'Skip',correct:'Correct!',answerIs:'Answer',savedMistake:'Saved to your mistakes for revision.',tapAnswer:'Tap the answer you think is right.',bank:'sample questions',
- mockLead:'Like the real exam: a timer, negative marking and an OMR-style answer grid.',pattern:'Exam pattern',short:'Short: 10 questions, 7½ min',full:'Full: 20 questions, 15 min',startMock:'Start mock test',
+ mockLead:'Like the real exam: a timer, negative marking and a question palette.',pattern:'Exam pattern',short:'Short: 10 questions, 7½ min',full:'Full: 20 questions, 15 min',startMock:'Start mock test',
  marking:(p,n)=>`Marking: right answer +${p}, wrong answer −${n}, left blank 0. Guess only when you can rule out two options.`,
  noMock:'JEE, NEET and CAT mock tests are coming soon. For now you can practise with the SSC, UPSC, Banking or Railways pattern.',
  prev:'Previous',clear:'Clear',markRev:'Mark for review',unmark:'Unmark',saveNext:'Save & next',save:'Save',timeLeft:'Time left',legend:'Blue: answered · gold ring: marked for review',
@@ -420,7 +439,7 @@ hi:{home:'होम',practice:'अभ्यास',mock:'मॉक टेस्�
  answered:'प्रश्न हल किए',accuracy:'सटीकता',streak:'दिन लगातार',startPractice:'अभ्यास शुरू करें',
  myExam:'मेरी परीक्षा',all:'सभी',mistakes:'मेरी गलतियाँ',question:'प्रश्न',readAloud:'सुनें',noVoice:'आपके फ़ोन में इस भाषा की आवाज़ नहीं है।',
  next:'अगला प्रश्न',skip:'छोड़ें',correct:'सही!',answerIs:'सही उत्तर',savedMistake:'दोहराने के लिए गलतियों में सहेजा गया।',tapAnswer:'जो उत्तर सही लगे उस पर टैप करें।',bank:'नमूना प्रश्न',
- mockLead:'असली परीक्षा जैसा: टाइमर, नेगेटिव मार्किंग और OMR जैसी उत्तर ग्रिड।',pattern:'परीक्षा पैटर्न',short:'छोटा: 10 प्रश्न, 7½ मिनट',full:'पूरा: 20 प्रश्न, 15 मिनट',startMock:'मॉक टेस्ट शुरू करें',
+ mockLead:'असली परीक्षा जैसा: टाइमर, नेगेटिव मार्किंग और प्रश्न पैलेट।',pattern:'परीक्षा पैटर्न',short:'छोटा: 10 प्रश्न, 7½ मिनट',full:'पूरा: 20 प्रश्न, 15 मिनट',startMock:'मॉक टेस्ट शुरू करें',
  marking:(p,n)=>`अंक: सही उत्तर +${p}, गलत उत्तर −${n}, खाली छोड़ने पर 0। अनुमान तभी लगाएँ जब दो विकल्प हटा सकें।`,
  noMock:'JEE, NEET और CAT के मॉक टेस्ट जल्द आएँगे। अभी आप SSC, UPSC, बैंकिंग या रेलवे पैटर्न से अभ्यास कर सकते हैं।',
  prev:'पिछला',clear:'मिटाएँ',markRev:'रिव्यू के लिए चिह्नित करें',unmark:'चिह्न हटाएँ',saveNext:'सेव करें और आगे',save:'सेव करें',timeLeft:'बचा समय',legend:'नीला: उत्तर दिया · सुनहरी रिंग: रिव्यू के लिए',
@@ -456,7 +475,7 @@ te:{home:'హోమ్',practice:'అభ్యాసం',mock:'మాక్ ట�
  answered:'ప్రశ్నలకు జవాబిచ్చారు',accuracy:'కచ్చితత్వం',streak:'రోజుల వరుస',startPractice:'అభ్యాసం ప్రారంభించండి',
  myExam:'నా పరీక్ష',all:'అన్నీ',mistakes:'నా తప్పులు',question:'ప్రశ్న',readAloud:'వినండి',noVoice:'మీ ఫోన్‌లో ఈ భాషకు వాయిస్ లేదు.',
  next:'తదుపరి ప్రశ్న',skip:'వదిలేయండి',correct:'సరైనది!',answerIs:'సరైన జవాబు',savedMistake:'రివిజన్ కోసం తప్పుల జాబితాలో సేవ్ అయింది.',tapAnswer:'సరైనదని అనిపించిన జవాబుపై నొక్కండి.',bank:'నమూనా ప్రశ్నలు',
- mockLead:'అసలు పరీక్షలాగే: టైమర్, నెగటివ్ మార్కింగ్, OMR లాంటి జవాబు గ్రిడ్.',pattern:'పరీక్ష విధానం',short:'చిన్నది: 10 ప్రశ్నలు, 7½ నిమిషాలు',full:'పూర్తి: 20 ప్రశ్నలు, 15 నిమిషాలు',startMock:'మాక్ టెస్ట్ ప్రారంభించండి',
+ mockLead:'అసలు పరీక్షలాగే: టైమర్, నెగటివ్ మార్కింగ్, ప్రశ్నల ప్యాలెట్.',pattern:'పరీక్ష విధానం',short:'చిన్నది: 10 ప్రశ్నలు, 7½ నిమిషాలు',full:'పూర్తి: 20 ప్రశ్నలు, 15 నిమిషాలు',startMock:'మాక్ టెస్ట్ ప్రారంభించండి',
  marking:(p,n)=>`మార్కులు: సరైన జవాబుకు +${p}, తప్పు జవాబుకు −${n}, ఖాళీగా వదిలితే 0. రెండు ఆప్షన్లను తొలగించగలిగితేనే ఊహించండి.`,
  noMock:'JEE, NEET, CAT మాక్ టెస్టులు త్వరలో వస్తాయి. ప్రస్తుతానికి SSC, UPSC, బ్యాంకింగ్ లేదా రైల్వే విధానంతో అభ్యాసం చేయవచ్చు.',
  prev:'మునుపటి',clear:'తుడిచేయండి',markRev:'రివ్యూ కోసం గుర్తించండి',unmark:'గుర్తు తీసేయండి',saveNext:'సేవ్ చేసి ముందుకు',save:'సేవ్ చేయండి',timeLeft:'మిగిలిన సమయం',legend:'నీలం: జవాబిచ్చారు · బంగారు రింగ్: రివ్యూ కోసం',
@@ -1186,10 +1205,12 @@ const GR=[
    [`'${s1}' అంటే '${t1}', '${s2}' అంటే '${t2}' అయితే, ${ex} విలువ ఎంత?`,`గుర్తులు మార్చగా: ${nx} = ${x}.`])}
 ];
 const GC=new Map();
-const newGen=t=>'g:'+t+':'+Math.floor(Math.random()*2147483647);
+const newGen=(t,k,R=Math.random)=>'n:'+t+':'+(k??Math.floor(R()*(t==='Q'?GQ:GR).length))+':'+Math.floor(R()*2147483647);
 function QQ(id){
   if(typeof id==='number')return Q[id];
-  if(!GC.has(id)){const [,t,sd]=String(id).split(':'),r=rng(+sd),L2=t==='Q'?GQ:GR,x=L2[Math.floor(r()*L2.length)](r);x.s=t==='Q'?'Quant':'Reasoning';GC.set(id,x)}
+  if(!GC.has(id)){const a=String(id).split(':');
+    if(a[0]==='p')return puzzle(a[1],+a[2])[+a[3]];
+    const t=a[1],L2=t==='Q'?GQ:GR,r=rng(+a[a.length-1]),k=a[0]==='n'?+a[2]:Math.floor(r()*L2.length),x=L2[k](r);x.s=t==='Q'?'Quant':'Reasoning';x.tp=t+k;GC.set(id,x)}
   return GC.get(id);
 }
 
@@ -1285,21 +1306,31 @@ let mode='my',cur=null,answered=false,pick=null,seen=[],count=0;
 function pool(){
   if(mode==='wrong')return st.wrong.slice();
   const ex=EX[st.exam];
+  if(mode.startsWith('tp:'))return Q.map((q,i)=>i).filter(i=>topicOf(Q[i])===mode.slice(3));
   return Q.map((q,i)=>i).filter(i=>mode==='all'||(mode==='my'?(!ex.mock||ex.mock.s.includes(QQ(i).s)):QQ(i).s===mode));
 }
 function drawChips(){
-  const list=[['my',t('myExam')],['all',t('all')],...(st.wrong.length?[['wrong',t('mistakes')+' ('+st.wrong.length+')']]:[]),...SUBJ.map(s=>[s,sn(s)])];
+  const list=[...(mode.startsWith('tp:')?[[mode,tname(mode.slice(3))]]:[]),['my',t('myExam')],['all',t('all')],...(st.wrong.length?[['wrong',t('mistakes')+' ('+st.wrong.length+')']]:[]),...SUBJ.map(s=>[s,sn(s)])];
   $('chips').setAttribute('aria-label',t('practice'));
   $('chips').innerHTML=list.map(([k,l])=>`<button data-s="${k}" aria-pressed="${k===mode}">${l}</button>`).join('');
 }
+function nextGen(t,k){let id;for(let j=0;j<40;j++){id=newGen(t,k);if(!(st.gh||[]).includes(textKey(id)))break}return id}
 function nextQ(){
-  const p=pool();answered=false;pick=null;
-  if(!p.length&&mode==='wrong'){mode='my';seen=[];drawChips();nextQ();return}
-  if(!p.length){cur=null;drawCard();return}
-  let fresh=p.filter(i=>!seen.includes(i)&&i!==cur);
-  if(!fresh.length){seen=[];fresh=p.length>1?p.filter(i=>i!==cur):p}
-  const gm=mode==='Quant'?'Q':mode==='Reasoning'?'R':(mode==='my'||mode==='all')&&Math.random()<.3?(Math.random()<.5?'Q':'R'):null;
-  cur=gm?newGen(gm):fresh[Math.floor(Math.random()*fresh.length)];seen.push(cur);count++;drawCard();
+  answered=false;pick=null;
+  const tg=/^tp:([QR])(\d+)$/.exec(mode);
+  if(tg){cur=nextGen(tg[1],+tg[2])}
+  else if(mode==='tp:pz'){cur='p:'+pk(Math.random,PZT)+':'+Math.floor(Math.random()*2147483647)+':'+Math.floor(Math.random()*5)}
+  else{
+    const p=pool();
+    if(!p.length&&mode==='wrong'){mode='my';seen=[];drawChips();nextQ();return}
+    if(!p.length){cur=null;drawCard();return}
+    const gm=mode==='Quant'?'Q':mode==='Reasoning'?'R':(mode==='my'||mode==='all')&&Math.random()<.3?(Math.random()<.5?'Q':'R'):null;
+    if(mode==='wrong'){let f=p.filter(i=>!seen.includes(i)&&i!==cur);if(!f.length){seen=[];f=p.length>1?p.filter(i=>i!==cur):p}cur=f[Math.floor(Math.random()*f.length)];seen.push(cur)}
+    else if(gm==='R'&&Math.random()<.15)cur='p:'+pk(Math.random,PZT)+':'+Math.floor(Math.random()*2147483647)+':'+Math.floor(Math.random()*5);
+    else if(gm)cur=nextGen(gm);
+    else{const f=fresh(p.filter(i=>i!==cur),Math.random);cur=f.length?f[0]:p[0]}
+  }
+  see(cur);save();count++;drawCard();
 }
 function optsHTML(o,a,pk,show){
   return o.map((x,i)=>{let c='opt';if(pk===i)c+=' pick';if(show){if(i===a)c+=' right';else if(pk===i)c+=' wrong'}
@@ -1308,12 +1339,12 @@ function optsHTML(o,a,pk,show){
 function drawCard(){
   if(cur==null){mode='my';$('qcard').innerHTML=`<p>${t('reviseEmpty')}</p>`;drawChips();return}
   const q=QQ(cur),x=qx(cur);
-  $('qcard').innerHTML=`<div class="shead"><span>${sn(q.s)}</span><span>${t('question')} ${count}</span></div>
+  $('qcard').innerHTML=`<div class="shead"><span>${sn(q.s)}${q.tp?' · '+tname(q.tp):''}</span><span>${t('question')} ${count}</span></div>
   <div class="qt">${x.q}</div>
   ${answered?'':`<p class="small">${t('tapAnswer')}</p>`}
   <div class="opts">${optsHTML(x.o,q.a,pick,answered)}</div>
   ${answered?`<div class="exp"><p><b>${pick===q.a?t('correct'):t('answerIs')+': '+L[q.a]+'.'}</b> ${x.e}</p>${pick!==q.a?`<p class="small" style="margin-top:6px">${t('savedMistake')}</p>`:''}</div>`:''}
-  <div class="row"><button class="speak" id="qsay">${t('readAloud')}</button>${answered?`<button class="go sp" id="qnext">${t('next')}</button>`:`<button class="sp" id="qskip">${t('skip')}</button>`}</div>
+  <div class="row"><button class="speak" id="qsay">${t('readAloud')}</button>${saveBtn(cur)}${answered?`<button class="go sp" id="qnext">${t('next')}</button>`:`<button class="sp" id="qskip">${t('skip')}</button>`}</div>
   <p class="small" id="qvoice" hidden></p>`;
 }
 function drawPractice(){drawChips();if(cur==null||(mode==='wrong'&&!st.wrong.length))nextQ();else drawCard()}
@@ -1323,7 +1354,8 @@ $('qcard').addEventListener('click',e=>{
   if(o&&!answered){pick=+o.dataset.i;answered=true;record(cur,pick===QQ(cur).a);drawCard();drawNav();$('qnext')?.focus();return}
   const id=e.target.id;
   if(id==='qnext'||id==='qskip'){nextQ();if(mode==='wrong')drawChips()}
-  if(id==='qsay'){const x=qx(cur);say(x.q+'. '+x.o.map((o,i)=>L[i]+': '+o).join('. ')+(answered?'. '+x.e:''),$('qvoice'))}
+  if(e.target.dataset.save!=null){toggleSave(e.target);return}
+  if(id==='qsay'){const x=qx(cur);say(plain(x.q)+'. '+x.o.map((o,i)=>L[i]+': '+o).join('. ')+(answered?'. '+x.e:''),$('qvoice'))}
 });
 
 /* read aloud */
@@ -1342,37 +1374,51 @@ let tick=null,lastTs=0,sel,palOpen=false,confirmOpen=false,palF='all';
 const poolFor=subs=>Q.map((q,i)=>i).filter(i=>subs.includes(QQ(i).s));
 const genType=subs=>subs.includes('Quant')?'Q':subs.includes('Reasoning')?'R':null;
 const topicN=s=>genType([s])?15:Math.min(15,poolFor([s]).length);
-function meta(k,kind,subj){
-  const mk=EX[k].mock;
-  const secs=kind==='full'?mk.sec.map(([n,subs,c])=>[n,subs,c]):kind==='mini'?mk.sec.map(([n,subs,c])=>[n,subs,Math.ceil(c/10)]):[[subj,[subj],topicN(subj)]];
+function meta(k,kind,subj,year){
+  const mk=EX[k].mock,sc=scheme(k,kind==='year'?year:NOW);
+  const whole=kind==='full'||kind==='year';
+  const secs=whole?mk.sec.map(([n,subs,c])=>[n,subs,c]):kind==='mini'?mk.sec.map(([n,subs,c])=>[n,subs,Math.ceil(c/10)]):[[subj,[subj],topicN(subj)]];
   const n=secs.reduce((a,s)=>a+s[2],0);
-  return {secs,n,min:kind==='full'?EX[k].f.tm:Math.max(1,Math.ceil(n*mk.pq/60))};
+  return {secs,n,min:whole?sc.min:Math.max(1,Math.ceil(n*mk.pq/60)),lock:whole?sc.lock||null:null,sm:whole?sc.sm||null:null};
 }
-function fill(subs,c){
-  const gt=genType(subs),fixed=shuffle(poolFor(subs));
-  const ids=fixed.slice(0,gt?Math.min(fixed.length,Math.ceil(c*.3)):c),key=i=>QQ(i).en[0]+QQ(i).en[1],seenQ=new Set(ids.map(key));
-  for(let tries=0;gt&&ids.length<c&&tries<c*30;tries++){const id=newGen(gt),q=key(id);if(!seenQ.has(q)){seenQ.add(q);ids.push(id)}}
-  return shuffle(ids);
+/* opt: R random source, sets = puzzle sets, yi = year-paper number (same paper every time) */
+function fill(subs,c,opt){
+  const R=opt.R,yr=opt.yi!=null,gt=genType(subs),sets=[];
+  const types=shR(R,PZT);for(let j=0;j<opt.sets;j++){const sd=Math.floor(R()*2147483647);sets.push([0,1,2,3,4].map(q=>'p:'+types[(j+(opt.yi||0))%4]+':'+sd+':'+q))}
+  const rest=c-sets.length*5;
+  let pool=poolFor(subs);
+  if(yr){const fx=interleave(pool,rng(hash(subs.join()+opt.k)));const at=(opt.yi*(gt?Math.ceil(rest*.2):rest))%fx.length;pool=fx.slice(at).concat(fx.slice(0,at))}
+  else pool=fresh(gt?pool.filter(i=>!wasSeen(i)):pool,R);
+  const ids=pool.slice(0,gt?Math.ceil(rest*.2):rest),txt=new Set(ids.map(textKey));
+  if(gt){const list=gt==='Q'?GQ:GR,order=shR(R,list.map((_,i)=>i)),old=new Set(yr?[]:st.gh||[]);
+    for(let tries=0,j=0;ids.length<rest&&tries<rest*60;tries++){const id=newGen(gt,order[j%order.length],R),h=textKey(id);
+      if(!txt.has(h)&&(!old.has(h)||tries>rest*20)){txt.add(h);ids.push(id);j++}else if(tries%8===7)j++}}
+  const out=shR(R,ids);
+  sets.forEach(x=>{let at=Math.floor(R()*(out.length+1));while(at>0&&at<out.length&&String(out[at-1]).startsWith('p:')&&String(out[at]).startsWith('p:'))at++;out.splice(at,0,...x)});
+  return out;
 }
-function plan(k,kind,subj){
-  const M=meta(k,kind,subj);
-  const secs=M.secs.map(([n,subs,c])=>({n,ids:fill(subs,c)})).filter(s=>s.ids.length);
-  return {secs,n:secs.reduce((a,s)=>a+s.ids.length,0),min:M.min};
+function plan(k,kind,subj,year){
+  const M=meta(k,kind,subj,year),yi=kind==='year'?YEARS[k].indexOf(year):null;
+  const R=kind==='year'?rng(hash(k+':'+year)):Math.random;
+  const secs=M.secs.map(([n,subs,c])=>({n,ids:fill(subs,c,{R,yi,k,sets:genType(subs)!=='R'?0:k==='bank'&&c>=30?2:c>=30||kind==='topic'?1:0})})).filter(s=>s.ids.length);
+  return {secs,n:secs.reduce((a,s)=>a+s.ids.length,0),min:M.min,lock:M.lock,sm:M.sm};
 }
 const mkKey=()=>EX[st.mk]&&EX[st.mk].mock?st.mk:(EX[st.exam].mock?st.exam:'ssc');
-function mockTitle(m){return EX[m.k].n+' · '+(m.kind==='full'?t('fullMock'):m.kind==='mini'?t('miniMock'):t('topicMock')+': '+sn(m.subj))}
+function mockTitle(m){return EX[m.k].n+' · '+(m.kind==='year'?t('yearPaper',yLabel(m.k,m.year)):m.kind==='full'?t('fullMock'):m.kind==='mini'?t('miniMock'):t('topicMock')+': '+sn(m.subj))}
 function mockSetup(){
   const ks=Object.keys(EX),k=mkKey(),ex=EX[k],f=meta(k,'full'),mi=meta(k,'mini');
   const subj=st.msubj||'Polity',tp=meta(k,'topic',subj);
   const resume=st.mock&&st.mock.started&&!st.mock.done;
   $('mockArea').innerHTML=`${resume?`<div class="note"><p style="margin:0 0 10px">${t('resumeMsg')} ${mockTitle(st.mock)}</p><button class="go" id="mresume">${t('resume')}</button></div>`:''}
   <div class="setup"><div><label for="mexam">${t('pattern')}</label><select id="mexam">${ks.map(x=>`<option value="${x}" ${x===k?'selected':''}>${EX[x].n} · ${EX[x].paper}</option>`).join('')}</select></div></div>
-  <p class="note">${t('marking',ex.mock.m[0],ex.mock.m[1])}</p>
+  <p class="note">${t('marking',ex.mock.m[0],ex.mock.m[1])}${f.sm?' '+t('secMarks'):''}${f.lock?' <b>'+t('lockNote',f.lock[0])+'</b>':''}</p>
   <div class="tests">
    <article class="test"><h3>${t('fullMock')}</h3><p style="margin:0">${t('fullDesc',f.n,f.min)}</p><div class="steps">${f.secs.map(s=>`<span>${sn(s[0])} · ${s[2]}</span>`).join('')}</div><p class="small" style="margin:0">${t('fullNote')}</p><button class="go big" data-kind="full">${t('start')}</button></article>
    <article class="test"><h3>${t('miniMock')}</h3><p style="margin:0">${t('miniDesc',mi.n,mi.min)}</p><div class="steps">${mi.secs.map(s=>`<span>${sn(s[0])} · ${s[2]}</span>`).join('')}</div><button class="go" data-kind="mini">${t('start')}</button></article>
    <article class="test"><h3>${t('topicMock')}</h3><p style="margin:0">${t('topicDesc')}</p><div style="display:grid;gap:4px"><label for="msubj">${t('subject')}</label><select id="msubj">${SUBJ.map(s=>`<option value="${s}" ${s===subj?'selected':''}>${sn(s)} · ${topicN(s)}</option>`).join('')}</select></div><p class="small" style="margin:0" id="tpinfo">${tp.n} ${t('questions')} · ${tp.min} ${t('minutes')}</p><button class="go" data-kind="topic">${t('start')}</button></article>
   </div>
+  <article class="test yp"><h3>${t('yearTitle')}</h3><p style="margin:0">${t('yearDesc')}</p><div class="yrs2">${YEARS[k].map(y=>{const sc=scheme(k,y),b=(st.best||{})[k+':'+y];return `<button data-year="${y}"><b>${yLabel(k,y)}</b><span>${b!=null?t('best',b):sc.min+' '+t('minutes')+(sc.lock?' 🔒':'')}</span></button>`}).join('')}</div></article>
+  ${(st.hist||[]).length?`<article class="test yp"><h3>${t('histT')}</h3><table class="rtable stack"><thead><tr><th>${t('dateT')}</th><th>${t('mock')}</th><th>${t('score')}</th><th>${t('right')}</th></tr></thead><tbody>${st.hist.slice(0,10).map(h=>`<tr><td>${h.d}</td><td>${mockTitle(h)}</td><td>${h.sc} / ${h.max}</td><td>${h.c} / ${h.n}</td></tr>`).join('')}</tbody></table></article>`:''}
   <p class="small" style="margin-top:16px">${t('cbtNote')}</p>`;
 }
 function mockView(){
@@ -1381,12 +1427,21 @@ function mockView(){
   if(m&&m.started&&Date.now()>=m.end){mockSubmit();return}
   mockSetup();
 }
-function mockCreate(kind){
-  const k=mkKey(),subj=st.msubj||'Polity',p=plan(k,kind,subj);
+function mockCreate(kind,year){
+  const k=mkKey(),subj=st.msubj||'Polity',p=plan(k,kind,subj,year);
   const ids=p.secs.flatMap(s=>s.ids),sec=p.secs.flatMap((s,j)=>s.ids.map(()=>j)),N=ids.length;
-  st.mock={k,kind,subj:kind==='topic'?subj:null,secs:p.secs.map(s=>s.n),ids,sec,ans:Array(N).fill(null),rev:Array(N).fill(false),vis:Array(N).fill(false),spent:Array(N).fill(0),i:0,min:p.min,end:0,started:false,done:false};
+  ids.forEach(see);
+  st.mock={k,kind,year:year||null,lock:p.lock,sm:p.sm,cs:0,subj:kind==='topic'?subj:null,secs:p.secs.map(s=>s.n),ids,sec,ans:Array(N).fill(null),rev:Array(N).fill(false),vis:Array(N).fill(false),spent:Array(N).fill(0),i:0,min:p.min,end:0,started:false,done:false};
   save();cbtOpen();
 }
+/* locked sections: move on when a section's time is over; true if the test has ended */
+function sync(m){
+  if(!m.started||m.done)return false;
+  const now=Date.now();
+  if(m.lock)while(now>=m.secEnd&&m.cs<m.lock.length-1){m.cs++;m.secEnd+=m.lock[m.cs]*60000;m.i=m.sec.indexOf(m.cs);sel=undefined;confirmOpen=false;palOpen=false;m.moved=true}
+  return now>=m.end;
+}
+const inSec=(m,i)=>!m.lock||m.sec[i]===m.cs;
 const fmt=ms=>{ms=Math.max(0,ms);const s=Math.round(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 
 /* exam-hall screen */
@@ -1395,21 +1450,24 @@ const stat=(m,i)=>{const a=m.ans[i]!=null;return m.rev[i]?(a?'am':'m'):a?'a':m.v
 // review helpers: groups used by the status bar, palette filters and the submit check
 const GRP={a:['a'],na:['na'],m:['m','am'],nv:['nv']},GRPL={a:'Answered',na:'Not answered',m:'Marked for review',nv:'Not visited'};
 const inGrp=(m,i,g)=>GRP[g].includes(stat(m,i));
-const listGrp=(m,g)=>m.ids.map((_,i)=>i).filter(i=>inGrp(m,i,g));
-const nextGrp=(m,g)=>{const N=m.ids.length;for(let k=1;k<=N;k++){const i=(m.i+k)%N;if(inGrp(m,i,g))return i}return -1};
+const listGrp=(m,g)=>m.ids.map((_,i)=>i).filter(i=>inSec(m,i)&&inGrp(m,i,g));
+const nextGrp=(m,g)=>{const N=m.ids.length;for(let k=1;k<=N;k++){const i=(m.i+k)%N;if(inSec(m,i)&&inGrp(m,i,g))return i}return -1};
 const viewSel=()=>`<label class="cview">View in <select id="cview">${[['en','English'],['hi','हिंदी'],['te','తెలుగు']].map(([k,l])=>`<option value="${k}" ${k===lg()?'selected':''}>${l}</option>`).join('')}</select></label>`;
 function acc(){const m=st.mock;const now=Date.now();if(m&&m.started&&!m.done&&lastTs)m.spent[m.i]+=now-lastTs;lastTs=now}
 function startTick(){
   clearInterval(tick);lastTs=Date.now();
-  tick=setInterval(()=>{const m=st.mock;if(!m||m.done||!m.started){clearInterval(tick);return}const el=$('ctime');if(el)el.textContent=fmt(m.end-Date.now());if(Date.now()>=m.end)mockSubmit()},1000);
+  tick=setInterval(()=>{const m=st.mock;if(!m||m.done||!m.started){clearInterval(tick);return}
+    const before=m.cs;if(sync(m)){mockSubmit();return}
+    if(m.lock&&m.cs!==before){lastTs=Date.now();save();cbtDraw();return}
+    const el=$('ctime');if(el)el.textContent=fmt((m.lock?m.secEnd:m.end)-Date.now())},1000);
 }
-function cbtOpen(){sel=undefined;palOpen=false;confirmOpen=false;$('cbt').hidden=false;document.body.style.overflow='hidden';cbtDraw();if(st.mock.started)startTick()}
+function cbtOpen(){if(sync(st.mock)){mockSubmit();return}sel=undefined;palOpen=false;confirmOpen=false;$('cbt').hidden=false;document.body.style.overflow='hidden';cbtDraw();if(st.mock.started)startTick()}
 function cbtClose(){acc();clearInterval(tick);lastTs=0;$('cbt').hidden=true;document.body.style.overflow='';save()}
 function cbtDraw(){
-  const m=st.mock,[p,n]=EX[m.k].mock.m;
+  const m=st.mock,[p,n]=secMark(m,m.started?m.sec[m.i]:0).map(r2);
   if(!m.started){
     $('cbt').innerHTML=`<div class="cbar"><b>${mockTitle(m)}</b><span class="sp"></span>${viewSel()}</div>
-    <div class="cins"><h2>${t('instrTitle')}</h2><ol>${t('instr',m.min,p,n).map(x=>`<li>${x}</li>`).join('')}</ol>
+    <div class="cins"><h2>${t('instrTitle')}</h2><ol>${[...t('instr',m.min,p,n),...(m.lock?[t('lockInstr',m.lock[0])]:[]),...(m.sm?[t('secMarks')]:[])].map(x=>`<li>${x}</li>`).join('')}</ol>
     <h3>${t('symbols')}</h3><div class="legend">${LEG.map(([c,l],j)=>`<div><span class="st ${c}">${j+1}</span>${l}</div>`).join('')}</div>
     <label class="agree"><input type="checkbox" id="cagree"> ${t('agree')}</label>
     <div class="row"><button id="ccancel">${t('cancelTest')}</button><button class="save sp" id="cbegin" disabled>${t('ready')}</button></div></div>`;
@@ -1430,15 +1488,15 @@ function cbtDraw(){
      <div class="row"><button id="cno">No</button><button class="save sp" id="cyes">Yes</button></div></div></div>`;
   }
   $('cbt').innerHTML=`<div class="cbar"><b>${mockTitle(m)}</b><span class="sp"></span>${viewSel()}
-   <div class="cand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="4" fill="#dfe6ee"/><circle cx="17" cy="13" r="6" fill="#9aa8b8"/><path d="M5 34c1-8 6-12 12-12s11 4 12 12z" fill="#9aa8b8"/></svg><div><span>Candidate</span><strong>Time Left: <span id="ctime">${fmt(m.end-Date.now())}</span></strong></div></div>
+   <div class="cand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="4" fill="#dfe6ee"/><circle cx="17" cy="13" r="6" fill="#9aa8b8"/><path d="M5 34c1-8 6-12 12-12s11 4 12 12z" fill="#9aa8b8"/></svg><div><span>Candidate</span><strong>${m.lock?'Section Time Left':'Time Left'}: <span id="ctime">${fmt((m.lock?m.secEnd:m.end)-Date.now())}</span></strong></div></div>
    <button class="cx" id="cexit" title="The timer keeps running">Exit</button></div>
-  <div class="ctabs"><span class="small">Sections</span><div class="tabs">${m.secs.map((nm,j)=>`<button data-sec="${j}" aria-pressed="${j===s}">${sn(nm)}</button>`).join('')}</div><button class="cpalbtn" data-pal="1">Question palette</button></div>
+  <div class="ctabs"><span class="small">Sections</span><div class="tabs">${m.secs.map((nm,j)=>`<button data-sec="${j}" aria-pressed="${j===s}" ${m.lock&&j!==m.cs?'disabled':''}>${sn(nm)}</button>`).join('')}</div><button class="cpalbtn" data-pal="1">Question palette</button></div>
   <div class="cbody">
    <section class="cmain">
     <div class="cstat" role="toolbar" aria-label="Jump to questions by status">${['a','na','m','nv'].map(g=>{const n=listGrp(m,g).length;return `<button class="cs ${g}" data-jump="${g}" ${n&&!(n===1&&inGrp(m,m.i,g))?'':'disabled'} title="Go to the next ${GRPL[g].toLowerCase()} question"><span class="st ${GRP[g][0]}">${n}</span>${GRPL[g]}</button>`}).join('')}</div>
-    <div class="qhead"><b>Question No. ${m.i+1}${({na:m.left&&m.left[m.i]?'<em class="qb na">Skipped</em>':'',m:'<em class="qb m">Marked for review</em>',am:'<em class="qb m">Answered Â· marked for review</em>'})[stat(m,m.i)]||''}</b><span>Marks for correct answer <i class="pos">${p}</i> | Negative marks <i class="neg">${n}</i></span></div>
+    <div class="qhead"><b>Question No. ${m.i+1}${({na:m.left&&m.left[m.i]?'<em class="qb na">Skipped</em>':'',m:'<em class="qb m">Marked for review</em>',am:'<em class="qb m">Answered · marked for review</em>'})[stat(m,m.i)]||''}</b><span>Marks for correct answer <i class="pos">${p}</i> | Negative marks <i class="neg">${n}</i></span></div>
     <div class="qscroll"><div class="qt">${x.q}</div><div class="ropts" role="radiogroup" aria-label="Options">${x.o.map((o,j)=>`<label><input type="radio" name="copt" value="${j}" ${sel===j?'checked':''}><span>${j+1}) ${o}</span></label>`).join('')}</div></div>
-    <div class="cact">${m.rev[m.i]?'<button id="cunmark">Unmark Review</button>':'<button id="cmark">Mark for Review & Next</button>'}<button id="cclear">Clear Response</button><span class="sp"></span><button id="cback" ${m.i?'':'disabled'}>Back</button><button id="cskip" title="Leave this question for later">Skip</button><button class="save" id="csave">Save & Next</button></div>
+    <div class="cact">${m.rev[m.i]?'<button id="cunmark">Unmark Review</button>':'<button id="cmark">Mark for Review & Next</button>'}<button id="cclear">Clear Response</button><span class="sp"></span><button id="cback" ${m.i&&inSec(m,m.i-1)?'':'disabled'}>Back</button><button id="cskip" title="Leave this question for later">Skip</button><button class="save" id="csave">Save & Next</button></div>
    </section>
    <aside class="caside ${palOpen?'open':''}">
     <button class="cpalbtn" data-pal="1">Close palette</button>
@@ -1447,10 +1505,11 @@ function cbtDraw(){
     ${palF==='all'?`<div class="psec">${sn(m.secs[s])}</div>
     <p class="small" style="margin:0">Choose a question</p>
     <div class="cpal">${idx.map(i=>`<button class="st ${stat(m,i)} ${i===m.i?'cur':''}" data-q="${i}" aria-label="Question ${i+1}, ${GRPL[Object.keys(GRP).find(g=>inGrp(m,i,g))]}">${i+1}</button>`).join('')}</div>`:(()=>{const L=listGrp(m,palF);if(!L.length)return `<p class="small" style="margin:0">No ${GRPL[palF].toLowerCase()} questions.</p>`;return m.secs.map((nm,j)=>{const q=L.filter(i=>m.sec[i]===j);return q.length?`<div class="psec">${sn(nm)}</div><div class="cpal">${q.map(i=>`<button class="st ${stat(m,i)} ${i===m.i?'cur':''}" data-q="${i}" aria-label="Question ${i+1}">${i+1}</button>`).join('')}</div>`:''}).join('')})()}
-    <button class="csub" id="csubmit">Submit</button>
+    ${m.lock&&m.cs<m.lock.length-1?`<p class="small" style="margin:auto 0 0">${t('lockWait')}</p>`:'<button class="csub" id="csubmit">Submit</button>'}
    </aside>
   </div>${modal}`;
   if(confirmOpen)$('cno').focus();
+  if(m.moved){m.moved=false;$('cbt').querySelector('.qhead b').insertAdjacentHTML('beforeend',`<em class="qb m">${t('secMoved')}</em>`)}
 }
 $('cbt').addEventListener('change',e=>{
   const el=e.target;
@@ -1460,18 +1519,20 @@ $('cbt').addEventListener('change',e=>{
 });
 $('cbt').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const m=st.mock;if(!m)return;const N=m.ids.length;
-  const go=i=>{acc();if(m.ans[m.i]==null)(m.left||(m.left=[]))[m.i]=true;m.i=i;sel=undefined;palOpen=false;confirmOpen=false};
-  if(b.id==='cbegin'){m.started=true;m.end=Date.now()+m.min*60000;save();cbtDraw();startTick();return}
+  if(sync(m)){mockSubmit();return}
+  const nxt=()=>{const i=(m.i+1)%N;return inSec(m,i)?i:m.sec.indexOf(m.cs)};
+  const go=i=>{if(!inSec(m,i))return;acc();if(m.ans[m.i]==null)(m.left||(m.left=[]))[m.i]=true;m.i=i;sel=undefined;palOpen=false;confirmOpen=false};
+  if(b.id==='cbegin'){m.started=true;m.end=Date.now()+m.min*60000;if(m.lock){m.cs=0;m.secEnd=Date.now()+m.lock[0]*60000}save();cbtDraw();startTick();return}
   if(b.id==='ccancel'){st.mock=null;save();cbtClose();mockSetup();return}
   if(b.id==='cexit'){cbtClose();goTo('mock');mockSetup();return}
   if(b.id==='cyes'){mockSubmit();return}
   if(b.dataset.sec!=null)go(m.sec.indexOf(+b.dataset.sec));
   else if(b.dataset.q!=null)go(+b.dataset.q);
   else if(b.dataset.pal)palOpen=!palOpen;
-  else if(b.id==='csave'){m.ans[m.i]=sel??null;m.rev[m.i]=false;go((m.i+1)%N)}
-  else if(b.id==='cmark'){m.ans[m.i]=sel??null;m.rev[m.i]=true;go((m.i+1)%N)}
+  else if(b.id==='csave'){m.ans[m.i]=sel??null;m.rev[m.i]=false;go(nxt())}
+  else if(b.id==='cmark'){m.ans[m.i]=sel??null;m.rev[m.i]=true;go(nxt())}
   else if(b.id==='cclear'){sel=null;m.ans[m.i]=null}
-  else if(b.id==='cskip')go((m.i+1)%N);
+  else if(b.id==='cskip')go(nxt());
   else if(b.id==='cunmark'){m.rev[m.i]=false;if(sel!=null)m.ans[m.i]=sel}
   else if(b.dataset.jump){const i=nextGrp(m,b.dataset.jump);if(i<0)return;go(i)}
   else if(b.dataset.pf){palF=b.dataset.pf}
@@ -1485,25 +1546,47 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&confirmOpen&&!$('cbt').hidde
 
 function mockSubmit(){
   acc();clearInterval(tick);lastTs=0;const m=st.mock;m.done=true;confirmOpen=false;
-  if(!m.counted){m.ids.forEach((id,i)=>{if(m.ans[i]!=null)record(id,m.ans[i]===QQ(id).a)});m.counted=true;day().mock=true;markDay()}
+  if(!m.counted){m.ids.forEach((id,i)=>{if(m.ans[i]!=null)record(id,m.ans[i]===QQ(id).a)});m.counted=true;day().mock=true;markDay();
+    const tot=m.ids.reduce((a,id,i)=>{const [p,n]=secMark(m,m.sec[i]),x=m.ans[i];a.max+=p;if(x!=null){if(x===QQ(id).a){a.sc+=p;a.c++}else a.sc-=n}return a},{sc:0,max:0,c:0});
+    st.hist=[{d:today(),k:m.k,kind:m.kind,subj:m.subj,year:m.year,sc:r2(tot.sc),max:r2(tot.max),c:tot.c,n:m.ids.length},...(st.hist||[])].slice(0,30);
+    if(m.kind==='year'){const sc=r2(m.ids.reduce((a,id,i)=>{const [p,n]=secMark(m,m.sec[i]);return m.ans[i]==null?a:a+(m.ans[i]===QQ(id).a?p:-n)},0)),b=st.best||(st.best={}),key=m.k+':'+m.year;if(b[key]==null||sc>b[key])b[key]=sc}}
   save();$('cbt').hidden=true;document.body.style.overflow='';drawNav();
   if(view()==='mock'){mockResult();window.scrollTo(0,0)}else goTo('mock');
 }
+function analysis(m){
+  const tp={},rows=m.ids.map((id,i)=>{const q=QQ(id),a=m.ans[i],ok=a===q.a,k=topicOf(q),x=tp[k]||(tp[k]={k,n:0,c:0,w:0,ms:0});x.n++;x.ms+=m.spent[i]||0;if(a!=null)ok?x.c++:x.w++;return{i,a,ok,ms:m.spent[i]||0}});
+  const att=rows.filter(r=>r.a!=null),right=att.filter(r=>r.ok).length,lost=r2(rows.reduce((s,r)=>s+(r.a!=null&&!r.ok?secMark(m,m.sec[r.i])[1]:0),0));
+  const used=rows.reduce((s,r)=>s+r.ms,0),acc=att.length?Math.round(right/att.length*100):0,target=Math.round(m.min*60/m.ids.length);
+  const weak=Object.values(tp).filter(x=>x.c<x.n).sort((a,b)=>a.c/a.n-b.c/b.n||b.n-a.n).slice(0,3);
+  const slow=rows.filter(r=>r.ms>target*1500).sort((a,b)=>b.ms-a.ms).slice(0,5);
+  const tips=[];
+  if(att.length&&acc<60)tips.push(t('tipGuess',lost));
+  if(att.length<m.ids.length*.75)tips.push(t('tipAttempt',m.ids.length-att.length,target));
+  if(att.length&&acc>=85)tips.push(t('tipGood'));
+  if(weak.length)tips.push(t('tipWeak',tname(weak[0].k)));
+  return `<div class="anl"><h3>${t('analysis')}</h3>
+   <div class="score"><div><strong>${acc}%</strong><span class="small">${t('accuracy')}</span></div><div><strong>${att.length?Math.round(used/1000/m.ids.length):0}s</strong><span class="small">${t('perQ',target)}</span></div><div><strong>−${lost}</strong><span class="small">${t('lostNeg')}</span></div></div>
+   ${tips.length?`<h4>${t('next_')}</h4><ul>${tips.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
+   ${weak.length?`<h4>${t('weakT')}</h4><div class="row">${weak.map(x=>`<button data-tp="${x.k}">${tname(x.k)} · ${x.c}/${x.n}</button>`).join('')}</div>`:''}
+   ${slow.length?`<h4>${t('slowT')}</h4><ul>${slow.map(r=>`<li>${t('question')} ${r.i+1} · ${tname(topicOf(QQ(m.ids[r.i])))} · ${fmt(r.ms)} · ${r.a==null?t('skipped'):r.ok?t('right'):t('wrong')}</li>`).join('')}</ul>`:''}
+   <h4>${t('byTopic')}</h4><table class="rtable stack"><thead><tr><th>${t('subject')}</th><th>${t('right')}</th><th>${t('wrong')}</th><th>${t('skipped')}</th><th>${t('timeSpent')}</th></tr></thead><tbody>${Object.values(tp).sort((a,b)=>a.c/a.n-b.c/b.n).map(x=>`<tr><td>${tname(x.k)}</td><td>${x.c}</td><td>${x.w}</td><td>${x.n-x.c-x.w}</td><td>${fmt(x.ms)}</td></tr>`).join('')}</tbody></table></div>`;
+}
 function mockResult(){
-  const m=st.mock,ex=EX[m.k],[pos,neg]=ex.mock.m;
-  const by=m.secs.map(()=>({n:0,att:0,c:0,w:0,ms:0}));
-  m.ids.forEach((id,i)=>{const b=by[m.sec[i]],a=m.ans[i];b.n++;b.ms+=m.spent[i]||0;if(a!=null){b.att++;if(a===QQ(id).a)b.c++;else b.w++}});
-  const T0=by.reduce((a,b)=>({n:a.n+b.n,att:a.att+b.att,c:a.c+b.c,w:a.w+b.w,ms:a.ms+b.ms}),{n:0,att:0,c:0,w:0,ms:0});
-  const sc=b=>+(b.c*pos-b.w*neg).toFixed(2),N=m.ids.length;
-  const row=(nm,b,tag)=>`<${tag}><td>${nm}</td><td>${b.att} / ${b.n}</td><td>${b.c}</td><td>${b.w}</td><td>${sc(b)} / ${b.n*pos}</td><td>${fmt(b.ms)}</td></${tag}>`;
-  $('mockArea').innerHTML=`<div class="sheet"><div class="shead"><span>${mockTitle(m)} · ${t('result')}</span><span>+${pos} / −${neg}</span></div>
-   <h3>${t('scored',sc(T0),N*pos)}</h3>
-   <div class="score"><div><strong>${T0.c}</strong><span class="small">${t('right')}</span></div><div><strong>${T0.w}</strong><span class="small">${t('wrong')} (−${+(T0.w*neg).toFixed(2)})</span></div><div><strong>${N-T0.att}</strong><span class="small">${t('skipped')}</span></div><div><strong>${fmt(T0.ms)}</strong><span class="small">${t('timeSpent')}</span></div></div>
+  const m=st.mock;
+  const by=m.secs.map((_,j)=>({n:0,att:0,c:0,w:0,ms:0,sc:0,max:0,neg:0}));
+  m.ids.forEach((id,i)=>{const b=by[m.sec[i]],a=m.ans[i],[p,n]=secMark(m,m.sec[i]);b.n++;b.max+=p;b.ms+=m.spent[i]||0;if(a!=null){b.att++;if(a===QQ(id).a){b.c++;b.sc+=p}else{b.w++;b.sc-=n;b.neg+=n}}});
+  const T0=by.reduce((a,b)=>({n:a.n+b.n,att:a.att+b.att,c:a.c+b.c,w:a.w+b.w,ms:a.ms+b.ms,sc:a.sc+b.sc,max:a.max+b.max,neg:a.neg+b.neg}),{n:0,att:0,c:0,w:0,ms:0,sc:0,max:0,neg:0});
+  const sc=b=>r2(b.sc),N=m.ids.length,[pos,neg]=secMark(m,0).map(r2);
+  const row=(nm,b,tag)=>`<${tag}><td>${nm}</td><td>${b.att} / ${b.n}</td><td>${b.c}</td><td>${b.w}</td><td>${sc(b)} / ${r2(b.max)}</td><td>${fmt(b.ms)}</td></${tag}>`;
+  $('mockArea').innerHTML=`<div class="sheet"><div class="shead"><span>${mockTitle(m)} · ${t('result')}</span><span>${m.sm?'':`+${pos} / −${neg}`}</span></div>
+   <h3>${t('scored',sc(T0),r2(T0.max))}</h3>
+   <div class="score"><div><strong>${T0.c}</strong><span class="small">${t('right')}</span></div><div><strong>${T0.w}</strong><span class="small">${t('wrong')} (−${r2(T0.neg)})</span></div><div><strong>${N-T0.att}</strong><span class="small">${t('skipped')}</span></div><div><strong>${fmt(T0.ms)}</strong><span class="small">${t('timeSpent')}</span></div></div>
    <table class="rtable stack"><thead><tr><th>${t('section')}</th><th>${t('attempted')}</th><th>${t('right')}</th><th>${t('wrong')}</th><th>${t('score')}</th><th>${t('timeSpent')}</th></tr></thead>
    <tbody>${by.map((b,j)=>row(sn(m.secs[j]),b,'tr')).join('')}${by.length>1?row('<b>'+t('total')+'</b>',T0,'tr'):''}</tbody></table>
+   ${analysis(m)}
    <div class="row"><button class="go" id="magain">${t('newMock')}</button>${T0.w?`<a href="#revise">${t('reviseWrong')}</a>`:''}</div>
    <div class="rev">${m.ids.map((id,i)=>{const q=QQ(id),x=qx(id),a=m.ans[i];const tag=a==null?t('skipped'):a===q.a?t('right'):t('wrong');
-     return `<details><summary>${t('question')} ${i+1} · ${tag} · ${sn(q.s)} · ${fmt(m.spent[i]||0)}</summary><p>${x.q}</p><p>${t('yourAns')}: ${a==null?t('none'):(a+1)+') '+x.o[a]}<br>${t('answerIs')}: ${q.a+1}) ${x.o[q.a]}</p><p class="small">${x.e}</p></details>`}).join('')}</div></div>`;
+     return `<details><summary>${t('question')} ${i+1} · ${tag} · ${sn(q.s)} · ${fmt(m.spent[i]||0)}</summary><div>${x.q}</div><p>${t('yourAns')}: ${a==null?t('none'):(a+1)+') '+x.o[a]}<br>${t('answerIs')}: ${q.a+1}) ${x.o[q.a]}</p><p class="small">${x.e}</p>${saveBtn(id)}</details>`}).join('')}</div></div>`;
 }
 $('mockArea').addEventListener('change',e=>{
   if(e.target.id==='mexam'){st.mk=e.target.value;save();mockSetup()}
@@ -1511,19 +1594,24 @@ $('mockArea').addEventListener('change',e=>{
 });
 $('mockArea').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.save!=null){toggleSave(b);return}
+  if(b.dataset.tp){const k=b.dataset.tp;mode=TP[k]?'tp:'+k:k;cur=null;seen=[];goTo('practice');return}
+  if(b.dataset.year){if(st.mock&&st.mock.started&&!st.mock.done&&!b.dataset.sure){b.dataset.sure=1;b.textContent=t('replaceTest');return}mockCreate('year',+b.dataset.year);return}
   if(b.dataset.kind){if(st.mock&&st.mock.started&&!st.mock.done&&!b.dataset.sure){b.dataset.sure=1;b.textContent=t('replaceTest');return}mockCreate(b.dataset.kind);return}
   if(b.id==='mresume'){cbtOpen();return}
   if(b.id==='magain'){st.mock=null;save();mockSetup()}
 });
 
 /* ---------- revise ---------- */
-function drawRevise(){
+function drawRevise(){drawMistakes();const sv=st.saved||[];if(sv.length)$('revArea').insertAdjacentHTML('beforeend',`<h3 style="margin-top:28px">${t('savedT')} (${sv.length})</h3><div class="mlist">${sv.map(i=>{const q=QQ(i),x=qx(i);return `<div class="mist"><span class="small">${sn(q.s)}</span><div><b>${x.q}</b></div><p>${t('answerIs')}: ${L[q.a]}. ${x.o[q.a]}</p><p class="small">${x.e}</p><div class="row">${saveBtn(i)}</div></div>`}).join('')}</div>`)}
+function drawMistakes(){
   if(!st.wrong.length){$('revArea').innerHTML=`<div class="empty"><p>${t('reviseEmpty')}</p><a href="#practice">${t('startPractice')}</a></div>`;return}
   $('revArea').innerHTML=`<button class="go big" id="rgo">${t('practiseMistakes')} (${st.wrong.length})</button>
-  <div class="mlist">${st.wrong.map(i=>{const q=QQ(i),x=qx(i);return `<div class="mist"><span class="small">${sn(q.s)}</span><p><b>${x.q}</b></p><p>${t('answerIs')}: ${L[q.a]}. ${x.o[q.a]}</p><p class="small">${x.e}</p><div class="row"><button data-rm="${i}">${t('remove')}</button></div></div>`}).join('')}</div>`;
+  <div class="mlist">${st.wrong.map(i=>{const q=QQ(i),x=qx(i);return `<div class="mist"><span class="small">${sn(q.s)}</span><div><b>${x.q}</b></div><p>${t('answerIs')}: ${L[q.a]}. ${x.o[q.a]}</p><p class="small">${x.e}</p><div class="row"><button data-rm="${i}">${t('remove')}</button></div></div>`}).join('')}</div>`;
 }
 $('revArea').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.save!=null){toggleSave(b);drawRevise();return}
   if(b.id==='rgo'){mode='wrong';seen=[];cur=null;goTo('practice');return}
   if(b.dataset.rm!=null){st.wrong=st.wrong.filter(x=>String(x)!==b.dataset.rm);save();drawRevise();drawNav()}
 });
@@ -1553,7 +1641,7 @@ function drawPapers(){
    <a class="pgo" href="#mock" data-mk="${k}">${t('practiseHere')}: ${EX[k].n}</a>
   </article>`).join('');
 }
-$('papArea').addEventListener('click',e=>{const a=e.target.closest('[data-mk]');if(a){st.mk=a.dataset.mk;save()}});
+$('papArea').addEventListener('click',e=>{const a=e.target.closest('[data-mk]');if(a){st.mk=a.dataset.mk;if(st.mock&&st.mock.done)st.mock=null;save()}});
 
 /* ---------- plan ---------- */
 function drawPlanner(){
@@ -1564,7 +1652,7 @@ function drawPlanner(){
   const n=all.filter(x=>done.includes(x)).length,pct=Math.round(n/all.length*100);
   $('ptitle').textContent=t('covered',ex.n,n,all.length,pct);
   $('pbar').style.width=pct+'%';
-  $('topics').innerHTML=Object.entries(ex.syl).map(([g,ts])=>`<h4>${sn(g)}</h4>`+ts.map(x=>{const id=g+': '+x;return `<label><input type="checkbox" data-t="${id}" ${done.includes(id)?'checked':''}>${x}</label>`}).join('')).join('');
+  $('topics').innerHTML=Object.entries(ex.syl).map(([g,ts])=>`<h4>${sn(g)}</h4>`+ts.map(x=>{const id=g+': '+x;return `<label><input type="checkbox" data-t="${id}" ${done.includes(id)?'checked':''}>${syl(x)}</label>`}).join('')).join('');
   let days='–',per='–',since=false;
   if(st.date){const [y,mo,d]=st.date.split('-').map(Number);const td=new Date();td.setHours(0,0,0,0);const dd=Math.round((new Date(y,mo-1,d)-td)/864e5);
     since=dd<0;days=Math.abs(dd);per=dd>0?((all.length-n)/dd).toFixed(1):'–'}
@@ -1574,6 +1662,7 @@ function drawPlanner(){
    <div class="facts"><span><b>${f.q}</b> ${t('questions')}</span>${f.mk?`<span><b>${f.mk}</b> ${t('marks')}</span>`:''}<span><b>${f.tm}</b> ${t('minutes')}</span><span><b>${f.ng}</b> ${t('perWrong')}</span></div>
    ${ex.secs?`<div class="bars">${ex.secs.map(s=>`<div class="bar"><span>${sn(s[0])}</span><span class="t"><i style="width:${s[1]/f.q*100}%"></i></span><em>${s[1]}</em></div>`).join('')}</div><div class="small">${t('perSection')}</div>`:''}
    ${ex.steps?`<div class="steps">${ex.steps[li].map(s=>`<span>${s}</span>`).join('→')}</div>`:''}
+   ${scheme(st.exam,NOW).lock?`<p class="small" style="margin:0"><b>${t('lockNote',scheme(st.exam,NOW).lock[0])}</b></p>`:''}
    <p class="small" style="margin:0">${t('verify')} <a href="https://${ex.url}">${ex.url}</a></p>`;
 }
 $('pexam').addEventListener('change',e=>{st.exam=e.target.value;save();drawPlanner()});
@@ -1587,7 +1676,7 @@ function drawAcc(){
 }
 $('reset').addEventListener('click',e=>{
   const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent=t('clearSure');return}
-  st=Object.assign(st,{stats:{},days:[],topics:{},date:'',mock:null,wrong:[],daily:null});save();delete b.dataset.sure;b.textContent=t('clearAll');
+  st=Object.assign(st,{stats:{},days:[],topics:{},date:'',mock:null,wrong:[],daily:null,seen:{},gh:[],tick:0,best:{},saved:[],hist:[]});save();delete b.dataset.sure;b.textContent=t('clearAll');
   drawPlanner();drawAcc();drawNav();const m=$('resetMsg');m.hidden=false;m.textContent=t('cleared');
 });
 
@@ -1617,11 +1706,230 @@ $('onbIn').addEventListener('click',e=>{
   else if(b.id==='onbGo'){st.onb=true;save();$('onb').hidden=true;cur=null;seen=[];route()}
 });
 
+/* ---------- words for the newer features ---------- */
+Object.assign(T.en,{yearPaper:y=>y+' pattern paper',yearTitle:'Year-pattern full papers',yearDesc:'Original questions set to each year’s timing and marking. They are not the real past papers. Each year is the same paper every time, so you can retake it and compare. 🔒 = locked section timers.',best:s=>'best '+s,
+ secMarks:'Reasoning questions carry more marks and Quant fewer (30 + 30 + 40 = 100). Negative marking is one quarter of the question’s marks.',lockNote:m=>`Each section is locked to ${m} minutes.`,lockInstr:m=>`In this test the section tabs are locked. Each section has its own ${m}-minute timer. You cannot open another section early or return to a finished one. The next section opens by itself.`,lockWait:'Submit appears in the last section. The next section opens when this timer ends.',secMoved:'New section',
+ analysis:'Result analysis',perQ:t=>`per question (target ${t}s)`,lostNeg:'marks lost to wrong answers',next_:'What to do next',weakT:'Weakest topics (tap to practise)',slowT:'Questions that took the most time',byTopic:'Topic by topic',
+ tipGuess:l=>`Wrong answers cost you ${l} marks. Leave a question if you cannot rule out at least two options.`,tipAttempt:(n,t)=>`${n} questions were left. Spend about ${t} seconds on each, skip the hard ones and come back.`,tipGood:'Your accuracy is strong. Now work on attempting more questions in the same time.',tipWeak:s=>`Practise ${s} before your next mock.`});
+Object.assign(T.hi,{yearPaper:y=>y+' पैटर्न पेपर',yearTitle:'वर्ष-पैटर्न फुल पेपर',yearDesc:'हर वर्ष के समय और अंक-योजना पर बने नए प्रश्न। ये असली पुराने पेपर नहीं हैं। हर वर्ष का पेपर हर बार वही रहता है, ताकि दोबारा देकर तुलना कर सकें। 🔒 = हर खंड का अलग लॉक टाइमर।',best:s=>'सर्वश्रेष्ठ '+s,
+ secMarks:'रीज़निंग के प्रश्नों के अंक ज़्यादा और गणित के कम हैं (30 + 30 + 40 = 100)। नेगेटिव मार्किंग प्रश्न के अंक का एक चौथाई है।',lockNote:m=>`हर खंड ${m} मिनट के लिए लॉक है।`,lockInstr:m=>`हर खंड का अपना ${m} मिनट का टाइमर है। दूसरा खंड पहले नहीं खुलेगा और पूरा हुआ खंड दोबारा नहीं खुलेगा। अगला खंड अपने आप खुलता है।`,lockWait:'Submit आखिरी खंड में दिखेगा। यह टाइमर खत्म होने पर अगला खंड खुलेगा।',secMoved:'नया खंड',
+ analysis:'परिणाम विश्लेषण',perQ:t=>`प्रति प्रश्न (लक्ष्य ${t}s)`,lostNeg:'गलत उत्तरों से कटे अंक',next_:'अब क्या करें',weakT:'सबसे कमज़ोर टॉपिक (अभ्यास के लिए टैप करें)',slowT:'सबसे ज़्यादा समय लेने वाले प्रश्न',byTopic:'टॉपिक के अनुसार',
+ tipGuess:l=>`गलत उत्तरों से ${l} अंक कटे। कम से कम दो विकल्प न हटा सकें तो प्रश्न छोड़ दें।`,tipAttempt:(n,t)=>`${n} प्रश्न छूटे। हर प्रश्न पर लगभग ${t} सेकंड दें, कठिन छोड़कर बाद में लौटें।`,tipGood:'आपकी सटीकता अच्छी है। अब उतने ही समय में ज़्यादा प्रश्न करने पर ध्यान दें।',tipWeak:s=>`अगले मॉक से पहले ${s} का अभ्यास करें।`});
+Object.assign(T.te,{yearPaper:y=>y+' నమూనా పేపర్',yearTitle:'సంవత్సర నమూనా ఫుల్ పేపర్లు',yearDesc:'ప్రతి సంవత్సరం సమయం, మార్కుల విధానంతో తయారు చేసిన కొత్త ప్రశ్నలు. ఇవి అసలు పాత పేపర్లు కావు. ఒక సంవత్సరం పేపర్ ప్రతిసారీ అదే ఉంటుంది, కాబట్టి మళ్లీ రాసి పోల్చుకోవచ్చు. 🔒 = విభాగాల వారీ లాక్ టైమర్.',best:s=>'ఉత్తమం '+s,
+ secMarks:'రీజనింగ్ ప్రశ్నలకు ఎక్కువ మార్కులు, గణితానికి తక్కువ (30 + 30 + 40 = 100). నెగటివ్ మార్కింగ్ ప్రశ్న మార్కుల్లో నాలుగో వంతు.',lockNote:m=>`ప్రతి విభాగం ${m} నిమిషాలకు లాక్ అవుతుంది.`,lockInstr:m=>`ప్రతి విభాగానికి ${m} నిమిషాల ప్రత్యేక టైమర్ ఉంటుంది. మరో విభాగాన్ని ముందే తెరవలేరు, ముగిసిన విభాగానికి తిరిగి వెళ్ళలేరు. తర్వాతి విభాగం దానంతట అదే తెరుచుకుంటుంది.`,lockWait:'Submit చివరి విభాగంలో కనిపిస్తుంది. ఈ టైమర్ ముగిశాక తర్వాతి విభాగం తెరుచుకుంటుంది.',secMoved:'కొత్త విభాగం',
+ analysis:'ఫలిత విశ్లేషణ',perQ:t=>`ఒక్కో ప్రశ్నకు (లక్ష్యం ${t}s)`,lostNeg:'తప్పు జవాబులతో పోయిన మార్కులు',next_:'ఇప్పుడు ఏం చేయాలి',weakT:'బలహీనమైన టాపిక్‌లు (అభ్యాసానికి నొక్కండి)',slowT:'ఎక్కువ సమయం తీసుకున్న ప్రశ్నలు',byTopic:'టాపిక్ వారీగా',
+ tipGuess:l=>`తప్పు జవాబులతో ${l} మార్కులు పోయాయి. కనీసం రెండు ఆప్షన్లను తొలగించలేకపోతే ప్రశ్నను వదిలేయండి.`,tipAttempt:(n,t)=>`${n} ప్రశ్నలు మిగిలిపోయాయి. ఒక్కో దానికి సుమారు ${t} సెకన్లు ఇవ్వండి; కష్టమైనవి వదిలి తర్వాత రండి.`,tipGood:'మీ కచ్చితత్వం బాగుంది. ఇక అదే సమయంలో ఎక్కువ ప్రశ్నలు రాయడంపై దృష్టి పెట్టండి.',tipWeak:s=>`తర్వాతి మాక్‌కు ముందు ${s} అభ్యాసం చేయండి.`});
+
+/* ---------- extra bank (appended, so saved question numbers keep their meaning) ---------- */
+const TP={}; // topic id -> [en,hi,te]
+const tpn=(id,en,hi,te)=>{TP[id]=[en,hi,te];return id};
+tpn('syn','Synonyms','समानार्थी शब्द','సమానార్థకాలు');tpn('ant','Antonyms','विलोम शब्द','వ్యతిరేక పదాలు');tpn('ows','One-word substitution','एक शब्द','ఒక పదం');
+tpn('idm','Idioms','मुहावरे','నుడికారాలు');tpn('spl','Spelling','वर्तनी','స్పెల్లింగ్');tpn('fil','Grammar (fill in the blank)','व्याकरण (रिक्त स्थान)','వ్యాకరణం (ఖాళీలు)');
+Q.forEach(q=>{if(q.s!=='English')return;const s=q.en[0];q.tp=/most similar/.test(s)?'syn':/opposite/.test(s)?'ant':/^One word/.test(s)?'ows':/idiom/.test(s)?'idm':/correctly spelt/.test(s)?'spl':'fil'});
+(()=>{
+ let n=0;
+ const add=(s,tp,q,o0,ex)=>{const first=(o0.en||o0)[0];if(Q.some(x=>x.en[0]===q[0]&&(s!=='English'||(x.en[1]||[])[x.a]===first)))return;const r=rng(7919+n++),a=Math.floor(r()*4),same=!o0.hi,o=o=>{const x=o.slice(1);x.splice(a,0,o[0]);return x};
+  Q.push({s,tp,a,en:[q[0],o(o0.en||o0),ex[0]],hi:[q[1],same?null:o(o0.hi),ex[1]],te:[q[2],same?null:o(o0.te),ex[2]]})};
+ const three=(r,list,skip)=>shR(r,list.filter(x=>!skip.includes(x))).slice(0,3);
+ /* word, synonym, antonym */
+ const V=`ABUNDANT Plentiful Scarce|ADAMANT Stubborn Yielding|AMIABLE Friendly Surly|ARDUOUS Difficult Effortless|AUSTERE Severe Luxurious|BENEVOLENT Kindly Malicious|BLUNT Dull Sharp|BOISTEROUS Noisy Subdued|CAPRICIOUS Fickle Steady|CAUTIOUS Wary Reckless|CONCISE Succinct Wordy|CONCEAL Hide Reveal|CONDEMN Denounce Praise|COPIOUS Ample Meagre|CORDIAL Warm Frosty|CRUCIAL Vital Trivial|DEARTH Shortage Surplus|DEFER Postpone Expedite|DELIBERATE Intentional Accidental|DENSE Thick Sparse|DETEST Loathe Adore|DISPERSE Scatter Gather|DOCILE Submissive Unruly|DUBIOUS Doubtful Certain|EMINENT Distinguished Unknown|ENDEAVOUR Attempt Neglect|ENORMOUS Huge Tiny|EPHEMERAL Fleeting Everlasting|ERADICATE Uproot Implant|FRUGAL Thrifty Wasteful|FUTILE Useless Fruitful|GALLANT Brave Cowardly|GENUINE Authentic Counterfeit|GLOOMY Dismal Cheerful|HAPHAZARD Random Systematic|HINDER Obstruct Assist|IMMINENT Impending Remote|IMPARTIAL Unbiased Prejudiced|INDOLENT Idle Industrious|INEVITABLE Unavoidable Preventable|INFAMOUS Notorious Reputable|INNATE Inborn Acquired|JUBILANT Elated Dejected|LAUDABLE Praiseworthy Shameful|LETHARGIC Sluggish Energetic|LUCID Clear Obscure|MAGNIFY Enlarge Diminish|MITIGATE Lessen Aggravate|MUNDANE Ordinary Extraordinary|NOVICE Beginner Veteran|OBSTINATE Headstrong Compliant|OMINOUS Threatening Auspicious|OPULENT Lavish Impoverished|PENURY Poverty Wealth|PERILOUS Dangerous Safe|PLACID Serene Agitated|PRUDENT Wise Foolish|QUELL Suppress Incite|REDUNDANT Superfluous Essential|RELINQUISH Surrender Retain|RESILIENT Hardy Fragile|RETICENT Reserved Talkative|SAGACIOUS Shrewd Stupid|SERENE Peaceful Turbulent|SPURIOUS Fake Real|STERILE Barren Fertile|SUCCUMB Yield Resist|TEDIOUS Monotonous Exciting|TIMID Shy Bold|TRIVIAL Petty Significant|UNIFORM Consistent Varied|VALIANT Heroic Fearful|VAGUE Unclear Definite|VERBOSE Longwinded Terse|WANE Decline Grow|ZEALOUS Enthusiastic Apathetic`.split('|').map(x=>x.split(' '));
+ /* words with close meanings are never offered as each other's wrong options */
+ const NEAR='ADAMANT OBSTINATE DOCILE SUCCUMB RELINQUISH,AMIABLE CORDIAL BENEVOLENT,ABUNDANT COPIOUS DEARTH PENURY OPULENT FRUGAL ENORMOUS,BOISTEROUS SERENE PLACID LETHARGIC INDOLENT TEDIOUS,CAPRICIOUS HAPHAZARD UNIFORM DELIBERATE,CAUTIOUS PRUDENT SAGACIOUS RETICENT TIMID VALIANT GALLANT,CONCISE VERBOSE RETICENT BLUNT DENSE,CONDEMN DETEST LAUDABLE INFAMOUS EMINENT,CRUCIAL TRIVIAL MUNDANE REDUNDANT,DUBIOUS VAGUE LUCID OMINOUS INEVITABLE IMMINENT,GENUINE SPURIOUS,GLOOMY JUBILANT,FUTILE STERILE,HINDER QUELL MITIGATE ERADICATE DEFER MAGNIFY WANE,RESILIENT PERILOUS'.split(',').map(g=>g.split(' '));
+ V.forEach(([w,s,a],i)=>{const r=rng(100+i),others=V.filter(x=>x[0]!==w&&!NEAR.some(g=>g.includes(w)&&g.includes(x[0])));
+  add('English','syn',[`Choose the word most similar in meaning to ${w}:`,`${w} का समानार्थी शब्द चुनें:`,`${w} కు సమానార్థక పదం ఎంచుకోండి:`],[s,a,...shR(r,others).slice(0,2).map(x=>x[1])],[`${w} means ${s.toLowerCase()}.`,`${w} का अर्थ: ${s}।`,`${w} అర్థం: ${s}.`]);
+  add('English','ant',[`Choose the word opposite in meaning to ${w}:`,`${w} का विलोम शब्द चुनें:`,`${w} కు వ్యతిరేక పదం ఎంచుకోండి:`],[a,s,...shR(r,others).slice(0,2).map(x=>x[2])],[`The opposite of ${w} is ${a.toLowerCase()}.`,`${w} का विलोम: ${a}।`,`${w} కు వ్యతిరేకం: ${a}.`])});
+ const W=`A person who is all-powerful=Omnipotent|One who eats human flesh=Cannibal|One who loves mankind=Philanthropist|One who hates mankind=Misanthrope|A person who looks on the dark side of things=Pessimist|A life history written by oneself=Autobiography|A person who cannot read or write=Illiterate|That which cannot be read=Illegible|That which cannot be heard=Inaudible|A thing no longer in use=Obsolete|One who walks in sleep=Somnambulist|A place where orphans live=Orphanage|A government by a few people=Oligarchy|The study of birds=Ornithology|The study of insects=Entomology|The study of earthquakes=Seismology|A person who is new to a job=Novice|One who does not drink alcohol=Teetotaller|A disease that spreads over a wide region=Epidemic|A remedy for all diseases=Panacea|One who is present everywhere=Omnipresent|A place where bees are kept=Apiary|Murder of one's own father=Patricide|One who lives at the same time as another=Contemporary`.split('|').map(x=>x.split('='));
+ W.forEach(([p,w],i)=>add('English','ows',[`One word for "${p}":`,`"${p}" के लिए एक शब्द:`,`"${p}" కి ఒక పదం:`],[w,...three(rng(300+i),W.map(x=>x[1]),[w])],[`${w} = ${p}.`,`${w} = ${p}।`,`${w} = ${p}.`]));
+ const I=`To call it a day=To stop working|To cry over spilt milk=To regret what cannot be undone|To beat about the bush=To avoid the main point|To let the cat out of the bag=To disclose a secret by mistake|To add fuel to the fire=To make a bad situation worse|To keep an eye on=To watch carefully|To be in hot water=To be in trouble|A bolt from the blue=A sudden unexpected shock|To bite the dust=To be defeated|To turn over a new leaf=To change for the better|To read between the lines=To find the hidden meaning|At sixes and sevens=In disorder|An apple of discord=A cause of quarrel|To smell a rat=To suspect something wrong|To put the cart before the horse=To do things in the wrong order|To leave no stone unturned=To try every possible way|A white elephant=A costly but useless possession|To bury the hatchet=To make peace|By leaps and bounds=Very rapidly|To throw in the towel=To admit defeat|On cloud nine=Extremely happy|To pull someone's leg=To tease in fun|To face the music=To accept the consequences|Under the weather=Slightly ill`.split('|').map(x=>x.split('='));
+ I.forEach(([p,m],i)=>add('English','idm',[`Choose the meaning of the idiom "${p}":`,`मुहावरे "${p}" का अर्थ चुनें:`,`"${p}" అనే నుడికారం అర్థం ఎంచుకోండి:`],[m,...three(rng(400+i),I.map(x=>x[1]),[m])],[`"${p}" means: ${m.toLowerCase()}.`,`"${p}" का अर्थ: ${m}।`,`"${p}" అర్థం: ${m}.`]));
+ `Accommodate Accomodate Acommodate Accommadate|Achieve Acheive Achive Acheeve|Beginning Begining Beggining Beginnig|Calendar Calender Calandar Calendor|Conscience Consience Conscence Concience|Definitely Definately Definitly Defenitely|Exaggerate Exagerate Exaggarate Exadgerate|Grammar Grammer Gramar Grammor|Harass Harrass Harras Haras|Independent Independant Indipendent Independint|Liaison Liason Liaision Liasion|Maintenance Maintainance Maintenence Maintanance|Millennium Millenium Milennium Millennum|Necessity Neccessity Necesity Necessety|Privilege Priviledge Privelege Privilage|Questionnaire Questionaire Questionnare Questionniare|Receive Recieve Receve Receeve|Recommend Recomend Reccommend Recommand|Schedule Schedual Scedule Shedule|Supersede Supercede Superseed Supercead`.split('|').forEach(x=>{const o=x.split(' ');
+  add('English','spl',['Choose the correctly spelt word:','सही वर्तनी वाला शब्द चुनें:','సరైన స్పెల్లింగ్ ఉన్న పదం ఎంచుకోండి:'],o,[`The correct spelling is ${o[0]}.`,`सही वर्तनी: ${o[0]}।`,`సరైన స్పెల్లింగ్: ${o[0]}.`])});
+ `He has been living here ___ 2015.|since|for|from|by;The book is ___ the table.|on|in|at|into;She is senior ___ me.|to|than|from|of;One of my friends ___ a doctor.|is|are|were|have;The police ___ looking for the thief.|are|is|was|has;He behaves as if he ___ a king.|were|is|are|has been;No sooner did he arrive ___ it began to rain.|than|when|then|that;Hardly had I left ___ the phone rang.|when|than|then|that;The news ___ very shocking.|is|are|were|have been;She has ___ interest in politics than her brother.|less|fewer|lesser|few;I look forward to ___ from you.|hearing|hear|heard|be hearing;He was accused ___ theft.|of|for|with|from;You had better ___ a doctor.|consult|to consult|consulting|consulted;Bread and butter ___ his usual breakfast.|is|are|were|have been;If it rains, we ___ at home.|will stay|would stay|stayed|would have stayed;If he had studied, he ___ passed.|would have|will have|would|has;She is afraid ___ dogs.|of|from|by|with;The number of students ___ increased.|has|have|are|were;Unless you ___ hard, you will fail.|work|do not work|will work|worked;He is capable ___ doing this work.|of|to|for|in`.split(';').forEach(x=>{const [s,...o]=x.split('|'),full=s.replace('___',o[0]);
+  add('English','fil',[`Fill in the blank: ${s}`,`रिक्त स्थान भरें: ${s}`,`ఖాళీని పూరించండి: ${s}`],o,[full,`सही वाक्य: ${full}`,`సరైన వాక్యం: ${full}`])});
+
+ /* general awareness tables: every entry is [en,hi,te] pairs */
+ const T3=s=>s.split('|').map(row=>row.split(';').map(c=>c.split('~')));
+ const table=(s,tp,rows,ask,why)=>rows.forEach(([k,v],i)=>{const r=rng(900+i*13+n),vals=[...new Map(rows.map(x=>[x[1][0],x[1]])).values()];
+  const o=[v,...three(r,vals,vals.filter(x=>x[0]===v[0]))];
+  add(s,tp,ask(k),{en:o.map(x=>x[0]),hi:o.map(x=>x[1]||x[0]),te:o.map(x=>x[2]||x[0])},why(k,v))});
+ tpn('cap','Capitals','राजधानियाँ','రాజధానులు');tpn('cur','Currencies','मुद्राएँ','కరెన్సీలు');tpn('sym','Chemical symbols','रासायनिक प्रतीक','రసాయన సంకేతాలు');tpn('dy','Important days','महत्वपूर्ण दिवस','ముఖ్యమైన దినాలు');tpn('dn','Dances of India','भारत के नृत्य','భారత నృత్యాలు');
+ const ST=T3(`Arunachal Pradesh~अरुणाचल प्रदेश~అరుణాచల్ ప్రదేశ్;Itanagar~ईटानगर~ఇటానగర్|Assam~असम~అస్సాం;Dispur~दिसपुर~దిస్‌పూర్|Bihar~बिहार~బీహార్;Patna~पटना~పాట్నా|Chhattisgarh~छत्तीसगढ़~ఛత్తీస్‌గఢ్;Raipur~रायपुर~రాయ్‌పూర్|Goa~गोवा~గోవా;Panaji~पणजी~పనాజీ|Gujarat~गुजरात~గుజరాత్;Gandhinagar~गांधीनगर~గాంధీనగర్|Haryana~हरियाणा~హర్యానా;Chandigarh~चंडीगढ़~చండీగఢ్|Jharkhand~झारखंड~జార్ఖండ్;Ranchi~रांची~రాంచీ|Karnataka~कर्नाटक~కర్ణాటక;Bengaluru~बेंगलुरु~బెంగళూరు|Kerala~केरल~కేరళ;Thiruvananthapuram~तिरुवनंतपुरम~తిరువనంతపురం|Madhya Pradesh~मध्य प्रदेश~మధ్యప్రదేశ్;Bhopal~भोपाल~భోపాల్|Maharashtra~महाराष्ट्र~మహారాష్ట్ర;Mumbai~मुंबई~ముంబై|Manipur~मणिपुर~మణిపూర్;Imphal~इंफाल~ఇంఫాల్|Meghalaya~मेघालय~మేఘాలయ;Shillong~शिलांग~షిల్లాంగ్|Mizoram~मिज़ोरम~మిజోరం;Aizawl~आइज़ोल~ఐజ్వాల్|Nagaland~नागालैंड~నాగాలాండ్;Kohima~कोहिमा~కోహిమా|Odisha~ओडिशा~ఒడిశా;Bhubaneswar~भुवनेश्वर~భువనేశ్వర్|Rajasthan~राजस्थान~రాజస్థాన్;Jaipur~जयपुर~జైపూర్|Sikkim~सिक्किम~సిక్కిం;Gangtok~गंगटोक~గ్యాంగ్‌టక్|Tamil Nadu~तमिलनाडु~తమిళనాడు;Chennai~चेन्नई~చెన్నై|Telangana~तेलंगाना~తెలంగాణ;Hyderabad~हैदराबाद~హైదరాబాద్|Tripura~त्रिपुरा~త్రిపుర;Agartala~अगरतला~అగర్తలా|Uttar Pradesh~उत्तर प्रदेश~ఉత్తరప్రదేశ్;Lucknow~लखनऊ~లక్నో|West Bengal~पश्चिम बंगाल~పశ్చిమ బెంగాల్;Kolkata~कोलकाता~కోల్‌కతా`);
+ const cap=k=>[`What is the capital of ${k[0]}?`,`${k[1]} की राजधानी क्या है?`,`${k[2]} రాజధాని ఏది?`],capw=(k,v)=>[`The capital of ${k[0]} is ${v[0]}.`,`${k[1]} की राजधानी ${v[1]} है।`,`${k[2]} రాజధాని ${v[2]}.`];
+ table('Static GK','cap',ST,cap,capw);
+ table('Geography','cap',T3(`Australia~ऑस्ट्रेलिया~ఆస్ట్రేలియా;Canberra~कैनबरा~కాన్‌బెర్రా|Canada~कनाडा~కెనడా;Ottawa~ओटावा~ఒట్టావా|Japan~जापान~జపాన్;Tokyo~टोक्यो~టోక్యో|Brazil~ब्राज़ील~బ్రెజిల్;Brasília~ब्रासीलिया~బ్రెసీలియా|Egypt~मिस्र~ఈజిప్ట్;Cairo~काहिरा~కైరో|Turkey~तुर्की~టర్కీ;Ankara~अंकारा~అంకారా|Thailand~थाईलैंड~థాయ్‌లాండ్;Bangkok~बैंकॉक~బ్యాంకాక్|Nepal~नेपाल~నేపాల్;Kathmandu~काठमांडू~కాఠ్మండు|Bhutan~भूटान~భూటాన్;Thimphu~थिम्फू~థింఫూ|Bangladesh~बांग्लादेश~బంగ్లాదేశ్;Dhaka~ढाका~ఢాకా|Afghanistan~अफ़ग़ानिस्तान~ఆఫ్ఘనిస్తాన్;Kabul~काबुल~కాబూల్|Iran~ईरान~ఇరాన్;Tehran~तेहरान~టెహ్రాన్|Iraq~इराक~ఇరాక్;Baghdad~बगदाद~బాగ్దాద్|Russia~रूस~రష్యా;Moscow~मॉस्को~మాస్కో|France~फ़्रांस~ఫ్రాన్స్;Paris~पेरिस~పారిస్|Germany~जर्मनी~జర్మనీ;Berlin~बर्लिन~బెర్లిన్|Italy~इटली~ఇటలీ;Rome~रोम~రోమ్|Spain~स्पेन~స్పెయిన్;Madrid~मैड्रिड~మాడ్రిడ్|Kenya~केन्या~కెన్యా;Nairobi~नैरोबी~నైరోబీ|Argentina~अर्जेंटीना~అర్జెంటీనా;Buenos Aires~ब्यूनस आयर्स~బ్యూనస్ ఎయిర్స్|Vietnam~वियतनाम~వియత్నాం;Hanoi~हनोई~హనోయి|Norway~नॉर्वे~నార్వే;Oslo~ओस्लो~ఓస్లో|Cuba~क्यूबा~క్యూబా;Havana~हवाना~హవానా|Peru~पेरू~పెరూ;Lima~लीमा~లిమా`),cap,capw);
+ table('Economy','cur',T3(`Japan~जापान~జపాన్;Yen~येन~యెన్|China~चीन~చైనా;Yuan (Renminbi)~युआन (रेनमिनबी)~యువాన్ (రెన్‌మిన్‌బి)|Russia~रूस~రష్యా;Rouble~रूबल~రూబుల్|United Kingdom~यूनाइटेड किंगडम~యునైటెడ్ కింగ్‌డమ్;Pound sterling~पाउंड स्टर्लिंग~పౌండ్ స్టెర్లింగ్|Bangladesh~बांग्लादेश~బంగ్లాదేశ్;Taka~टका~టాకా|Thailand~थाईलैंड~థాయ్‌లాండ్;Baht~बाट~బాత్|South Korea~दक्षिण कोरिया~దక్షిణ కొరియా;Won~वॉन~వాన్|Saudi Arabia~सऊदी अरब~సౌదీ అరేబియా;Riyal~रियाल~రియాల్|Kuwait~कुवैत~కువైట్;Dinar~दीनार~దీనార్|South Africa~दक्षिण अफ़्रीका~దక్షిణాఫ్రికా;Rand~रैंड~ర్యాండ్|Brazil~ब्राज़ील~బ్రెజిల్;Real~रियाल (Real)~రియల్|Switzerland~स्विट्ज़रलैंड~స్విట్జర్లాండ్;Franc~फ़्रैंक~ఫ్రాంక్|Vietnam~वियतनाम~వియత్నాం;Dong~डोंग~డాంగ్|Malaysia~मलेशिया~మలేషియా;Ringgit~रिंगिट~రింగిట్|Myanmar~म्यांमार~మయన్మార్;Kyat~क्यात~క్యాట్|Turkey~तुर्की~టర్కీ;Lira~लीरा~లీరా|Israel~इज़राइल~ఇజ్రాయెల్;Shekel~शेकेल~షెకెల్|Bhutan~भूटान~భూటాన్;Ngultrum~नुलट्रम~ఎన్‌గుల్‌ట్రమ్`),
+  k=>[`What is the currency of ${k[0]==='United Kingdom'?'the ':''}${k[0]}?`,`${k[1]} की मुद्रा क्या है?`,`${k[2]} కరెన్సీ ఏది?`],(k,v)=>[`The currency of ${k[0]} is the ${v[0]}.`,`${k[1]} की मुद्रा ${v[1]} है।`,`${k[2]} కరెన్సీ ${v[2]}.`]);
+ table('Science','sym',T3(`Silver~चाँदी~వెండి;Ag|Iron~लोहा~ఇనుము;Fe|Copper~ताँबा~రాగి;Cu|Sodium~सोडियम~సోడియం;Na|Potassium~पोटैशियम~పొటాషియం;K|Lead~सीसा~సీసం;Pb|Tin~टिन~తగరం;Sn|Mercury~पारा~పాదరసం;Hg|Tungsten~टंगस्टन~టంగ్‌స్టన్;W|Antimony~एंटीमनी~ఆంటిమొని;Sb|Zinc~जस्ता~జింక్;Zn|Calcium~कैल्शियम~కాల్షియం;Ca|Magnesium~मैग्नीशियम~మెగ్నీషియం;Mg|Manganese~मैंगनीज़~మాంగనీస్;Mn|Chlorine~क्लोरीन~క్లోరిన్;Cl|Phosphorus~फ़ॉस्फ़ोरस~ఫాస్ఫరస్;P|Uranium~यूरेनियम~యురేనియం;U|Helium~हीलियम~హీలియం;He|Aluminium~एल्युमिनियम~అల్యూమినియం;Al`),
+  k=>[`What is the chemical symbol of ${k[0]}?`,`${k[1]} का रासायनिक प्रतीक क्या है?`,`${k[2]} రసాయన సంకేతం ఏది?`],(k,v)=>[`The symbol of ${k[0]} is ${v[0]}.`,`${k[1]} का प्रतीक ${v[0]} है।`,`${k[2]} సంకేతం ${v[0]}.`]);
+ table('Static GK','dy',T3(`National Youth Day~राष्ट्रीय युवा दिवस~జాతీయ యువజన దినోత్సవం;12 January~12 जनवरी~జనవరి 12|National Science Day~राष्ट्रीय विज्ञान दिवस~జాతీయ సైన్స్ దినోత్సవం;28 February~28 फ़रवरी~ఫిబ్రవరి 28|International Women's Day~अंतरराष्ट्रीय महिला दिवस~అంతర్జాతీయ మహిళా దినోత్సవం;8 March~8 मार्च~మార్చి 8|World Water Day~विश्व जल दिवस~ప్రపంచ జల దినోత్సవం;22 March~22 मार्च~మార్చి 22|World Health Day~विश्व स्वास्थ्य दिवस~ప్రపంచ ఆరోగ్య దినోత్సవం;7 April~7 अप्रैल~ఏప్రిల్ 7|Earth Day~पृथ्वी दिवस~ధరిత్రి దినోత్సవం;22 April~22 अप्रैल~ఏప్రిల్ 22|International Day of Yoga~अंतरराष्ट्रीय योग दिवस~అంతర్జాతీయ యోగా దినోత్సవం;21 June~21 जून~జూన్ 21|World Population Day~विश्व जनसंख्या दिवस~ప్రపంచ జనాభా దినోత్సవం;11 July~11 जुलाई~జూలై 11|Hindi Diwas~हिंदी दिवस~హిందీ దివస్;14 September~14 सितंबर~సెప్టెంబర్ 14|Indian Air Force Day~भारतीय वायुसेना दिवस~భారత వైమానిక దళ దినోత్సవం;8 October~8 अक्टूबर~అక్టోబర్ 8|National Unity Day~राष्ट्रीय एकता दिवस~జాతీయ ఐక్యతా దినోత్సవం;31 October~31 अक्टूबर~అక్టోబర్ 31|Constitution Day~संविधान दिवस~రాజ్యాంగ దినోత్సవం;26 November~26 नवंबर~నవంబర్ 26|Indian Navy Day~भारतीय नौसेना दिवस~భారత నౌకాదళ దినోత్సవం;4 December~4 दिसंबर~డిసెంబర్ 4|Human Rights Day~मानवाधिकार दिवस~మానవ హక్కుల దినోత్సవం;10 December~10 दिसंबर~డిసెంబర్ 10|National Farmers' Day~राष्ट्रीय किसान दिवस~జాతీయ రైతు దినోత్సవం;23 December~23 दिसंबर~డిసెంబర్ 23`),
+  k=>[`On which date is ${k[0]} observed?`,`${k[1]} किस तारीख को मनाया जाता है?`,`${k[2]} ఏ తేదీన జరుపుకుంటారు?`],(k,v)=>[`${k[0]}: ${v[0]}.`,`${k[1]}: ${v[1]}।`,`${k[2]}: ${v[2]}.`]);
+ table('Static GK','dn',T3(`Bharatanatyam~भरतनाट्यम~భరతనాట్యం;Tamil Nadu~तमिलनाडु~తమిళనాడు|Odissi~ओडिसी~ఒడిస్సీ;Odisha~ओडिशा~ఒడిశా|Sattriya~सत्रिया~సత్రియా;Assam~असम~అస్సాం|Manipuri~मणिपुरी~మణిపురి;Manipur~मणिपुर~మణిపూర్|Bihu~बिहू~బిహూ;Assam~असम~అస్సాం|Garba~गरबा~గర్బా;Gujarat~गुजरात~గుజరాత్|Bhangra~भांगड़ा~భాంగ్రా;Punjab~पंजाब~పంజాబ్|Lavani~लावणी~లావణి;Maharashtra~महाराष्ट्र~మహారాష్ట్ర|Ghoomar~घूमर~ఘూమర్;Rajasthan~राजस्थान~రాజస్థాన్|Yakshagana~यक्षगान~యక్షగానం;Karnataka~कर्नाटक~కర్ణాటక|Rouf~रऊफ़~రౌఫ్;Jammu and Kashmir~जम्मू और कश्मीर~జమ్మూ కాశ్మీర్`),
+  k=>[`${k[0]} is a dance form of which state or territory?`,`${k[1]} किस राज्य या क्षेत्र का नृत्य है?`,`${k[2]} ఏ రాష్ట్రం లేదా ప్రాంతానికి చెందిన నృత్యం?`],(k,v)=>[`${k[0]} belongs to ${v[0]}.`,`${k[1]}: ${v[1]}।`,`${k[2]}: ${v[2]}.`]);
+})();
+
+/* ---------- generator topic names ---------- */
+const GTP={
+ Q:[['Percentage','प्रतिशत','శాతాలు'],['Simple interest','साधारण ब्याज','సాధారణ వడ్డీ'],['Compound interest','चक्रवृद्धि ब्याज','చక్రవడ్డీ'],['Profit and loss','लाभ-हानि','లాభనష్టాలు'],['Average','औसत','సగటు'],['Time and work','समय और कार्य','కాలం-పని'],['Trains','रेलगाड़ी','రైళ్లు'],['Average speed','औसत चाल','సగటు వేగం'],['Ratio','अनुपात','నిష్పత్తి'],['HCF and LCM','म.स.प.-ल.स.प.','గ.సా.భా-క.సా.గు'],['Discount','छूट','తగ్గింపు'],['Simplification','सरलीकरण','సూక్ష్మీకరణ'],['Squares and roots','वर्ग और वर्गमूल','వర్గాలు, వర్గమూలాలు'],['Mensuration','क्षेत्रमिति','క్షేత్రమితి'],['Successive change','क्रमिक परिवर्तन','వరుస మార్పులు'],['Ages','आयु','వయస్సులు']],
+ R:[['Number series','संख्या श्रृंखला','సంఖ్యా శ్రేణి'],['Coding–decoding','कूट-भाषा','కోడింగ్-డీకోడింగ్'],['Directions','दिशा ज्ञान','దిశలు'],['Ranking','क्रम','ర్యాంకింగ్'],['Odd one out','विषम चुनें','భిన్నమైనది'],['Analogy','सादृश्य','సారూప్యం'],['Alphabet','वर्णमाला','వర్ణమాల'],['Clock','घड़ी','గడియారం'],['Calendar','कैलेंडर','క్యాలెండర్'],['Symbols','चिह्न','గుర్తులు']]};
+for(const g in GTP)GTP[g].forEach((x,k)=>tpn(g+k,...x));
+const topicOf=q=>q.tp||q.s;
+const tname=id=>TP[id]?TP[id][LI[lg()]]:sn(id);
+
+/* ---------- puzzle and seating sets: every clue set has exactly one solution ---------- */
+tpn('pz','Puzzles and seating','पज़ल और बैठक व्यवस्था','పజిల్స్, సీటింగ్');
+const PZ=new Map();
+const perms=(()=>{const c={};return n=>{if(c[n])return c[n];const out=[],a=[],used=[];(function go(){if(a.length===n){out.push(a.slice());return}for(let i=0;i<n;i++)if(!used[i]){used[i]=1;a.push(i);go();a.pop();used[i]=0}})();return c[n]=out}})();
+const NUMW=['one','two','three','four','five','six','seven'];
+const DW={en:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],hi:['सोमवार','मंगलवार','बुधवार','गुरुवार','शुक्रवार','शनिवार','रविवार'],te:['సోమవారం','మంగళవారం','బుధవారం','గురువారం','శుక్రవారం','శనివారం','ఆదివారం']};
+function puzzle(type,seed){
+  const key=type+':'+seed;if(PZ.has(key))return PZ.get(key);
+  const r=rng(seed),circ=type==='circle',n=circ?6:7,N=shR(r,['P','Q','R','S','T','U','V','W']).slice(0,n);
+  const sol=shR(r,[...Array(n).keys()]);if(circ){const k=sol[0];sol.forEach((v,i)=>sol[i]=(v-k+n)%n)}
+  const space=perms(n).filter(p=>!circ||p[0]===0);
+  const C=[],add=(abs,f,en,hi,te)=>{if(f(sol))C.push({abs,f,t:{en,hi,te}})};
+  for(let a=0;a<n;a++){const A=N[a];
+    if(type==='row'){
+      for(let k=0;k<n;k++){const L1=k+1,R1=n-k;
+        add(1,p=>p[a]===k,k<n/2?`${A} sits ${ord(L1)} from the left end.`:`${A} sits ${ord(R1)} from the right end.`,k<n/2?`${A} बाएँ सिरे से ${L1}वें स्थान पर बैठा है।`:`${A} दाएँ सिरे से ${R1}वें स्थान पर बैठा है।`,k<n/2?`${A} ఎడమ చివర నుంచి ${L1}వ స్థానంలో కూర్చున్నారు.`:`${A} కుడి చివర నుంచి ${R1}వ స్థానంలో కూర్చున్నారు.`)}
+      add(1,p=>p[a]===0||p[a]===n-1,`${A} sits at one of the extreme ends.`,`${A} किसी एक सिरे पर बैठा है।`,`${A} ఏదో ఒక చివర కూర్చున్నారు.`);
+    }
+    if(type==='floor'){for(let k=0;k<n;k++)add(1,p=>p[a]===k,`${A} lives on floor ${k+1}.`,`${A} मंज़िल ${k+1} पर रहता है।`,`${A} ${k+1}వ అంతస్తులో ఉంటారు.`);
+      for(const ev of[0,1])add(1,p=>(p[a]+1)%2===ev,`${A} lives on an ${ev?'odd':'even'}-numbered floor.`,`${A} ${ev?'विषम':'सम'} संख्या वाली मंज़िल पर रहता है।`,`${A} ${ev?'బేసి':'సరి'} సంఖ్య అంతస్తులో ఉంటారు.`)}
+    if(type==='week'){for(let k=0;k<n;k++)add(1,p=>p[a]===k,`${A} has the exam on ${DW.en[k]}.`,`${A} की परीक्षा ${DW.hi[k]} को है।`,`${A} పరీక్ష ${DW.te[k]} ఉంది.`)}
+    for(let b=0;b<n;b++){if(a===b)continue;const B=N[b],d=p=>p[b]-p[a];
+      if(type==='row'){
+        for(const k of[1,2,3]){add(0,p=>p[a]===p[b]-k,`${A} sits ${k===1?'immediately':ord(k)} to the left of ${B}.`,`${A}, ${B} के बाएँ ${k===1?'ठीक बगल में':k+'वें स्थान पर'} बैठा है।`,`${A}, ${B}కు ఎడమవైపు ${k===1?'పక్కనే':k+'వ స్థానంలో'} కూర్చున్నారు.`);
+          add(0,p=>p[a]===p[b]+k,`${A} sits ${k===1?'immediately':ord(k)} to the right of ${B}.`,`${A}, ${B} के दाएँ ${k===1?'ठीक बगल में':k+'वें स्थान पर'} बैठा है।`,`${A}, ${B}కు కుడివైపు ${k===1?'పక్కనే':k+'వ స్థానంలో'} కూర్చున్నారు.`)}
+        if(a<b){add(0,p=>Math.abs(d(p))===1,`${A} and ${B} are immediate neighbours.`,`${A} और ${B} एक-दूसरे के ठीक बगल में हैं।`,`${A}, ${B} పక్కపక్కన ఉన్నారు.`);
+          for(const k of[2,3])add(0,p=>Math.abs(d(p))===k+1,`Exactly ${NUMW[k-1]} people sit between ${A} and ${B}.`,`${A} और ${B} के बीच ठीक ${k} व्यक्ति बैठे हैं।`,`${A}, ${B} మధ్య సరిగ్గా ${k} మంది ఉన్నారు.`)}
+      }
+      if(type==='floor'||type==='week'){const fl=type==='floor';
+        add(0,p=>p[a]===p[b]+1,fl?`${A} lives immediately above ${B}.`:`${A} has the exam on the day just after ${B}.`,fl?`${A}, ${B} के ठीक ऊपर रहता है।`:`${A} की परीक्षा ${B} के अगले दिन है।`,fl?`${A}, ${B}కు సరిగ్గా పై అంతస్తులో ఉంటారు.`:`${A} పరీక్ష ${B} పరీక్ష మరుసటి రోజు.`);
+        add(0,p=>p[a]>p[b]+1,fl?`${A} lives above ${B}, but not immediately above.`:`${A}’s exam is after ${B}’s, but not on the very next day.`,fl?`${A}, ${B} से ऊपर रहता है, पर ठीक ऊपर नहीं।`:`${A} की परीक्षा ${B} के बाद है, पर अगले दिन नहीं।`,fl?`${A}, ${B} కంటే పైన ఉంటారు, కానీ సరిగ్గా పైన కాదు.`:`${A} పరీక్ష ${B} తర్వాత ఉంది, కానీ మరుసటి రోజు కాదు.`);
+        if(a<b)for(const k of[1,2,3])add(0,p=>Math.abs(d(p))===k+1,fl?`Exactly ${NUMW[k-1]} ${k>1?'people live':'person lives'} between ${A} and ${B}.`:`Exactly ${NUMW[k-1]} ${k>1?'exams are':'exam is'} held between those of ${A} and ${B}.`,fl?`${A} और ${B} के बीच ठीक ${k} व्यक्ति रहते हैं।`:`${A} और ${B} की परीक्षाओं के बीच ठीक ${k} परीक्षा होती हैं।`,fl?`${A}, ${B} మధ్య సరిగ్గా ${k} మంది ఉంటారు.`:`${A}, ${B} పరీక్షల మధ్య సరిగ్గా ${k} పరీక్షలు ఉన్నాయి.`)}
+      if(circ){const cw=p=>(p[a]-p[b]+n)%n;
+        add(0,p=>cw(p)===1,`${A} sits immediately to the left of ${B}.`,`${A}, ${B} के ठीक बाएँ बैठा है।`,`${A}, ${B}కు ఎడమవైపు పక్కనే కూర్చున్నారు.`);
+        add(0,p=>cw(p)===2,`${A} sits second to the left of ${B}.`,`${A}, ${B} के बाएँ दूसरे स्थान पर बैठा है।`,`${A}, ${B}కు ఎడమవైపు 2వ స్థానంలో కూర్చున్నారు.`);
+        add(0,p=>cw(p)===n-2,`${A} sits second to the right of ${B}.`,`${A}, ${B} के दाएँ दूसरे स्थान पर बैठा है।`,`${A}, ${B}కు కుడివైపు 2వ స్థానంలో కూర్చున్నారు.`);
+        if(a<b){add(0,p=>cw(p)===3,`${A} sits opposite ${B}.`,`${A}, ${B} के सामने बैठा है।`,`${A}, ${B}కు ఎదురుగా కూర్చున్నారు.`);
+          add(0,p=>cw(p)!==1&&cw(p)!==n-1&&cw(p)!==3,`${A} is neither a neighbour of ${B} nor opposite ${B}.`,`${A}, ${B} का न पड़ोसी है न उसके सामने है।`,`${A}, ${B}కు పక్కన కానీ ఎదురుగా కానీ లేరు.`)}}
+    }
+  }
+  let left=space,used=[],abs=0;
+  for(const c of shR(r,C)){if(left.length===1)break;if(c.abs&&abs)continue;const nx=left.filter(c.f);if(nx.length<left.length){left=nx;used.push(c);abs+=c.abs}}
+  if(left.length>1)for(const c of shR(r,C)){const nx=left.filter(c.f);if(nx.length<left.length){left=nx;used.push(c)}}
+  for(let i=used.length-1;i>=0;i--){const rest=used.filter((_,j)=>j!==i);if(space.filter(p=>rest.every(c=>c.f(p))).length===1)used=rest}
+  const at=[];sol.forEach((pos,i)=>at[pos]=N[i]);
+  const list=N.slice().sort().join(', ');
+  const intro={row:{en:`Seven people, ${list}, sit in a row facing north.`,hi:`सात व्यक्ति ${list} उत्तर की ओर मुँह करके एक पंक्ति में बैठे हैं।`,te:`${list} అనే ఏడుగురు ఉత్తరం వైపు చూస్తూ ఒక వరుసలో కూర్చున్నారు.`},
+    circle:{en:`Six people, ${list}, sit around a round table facing the centre.`,hi:`छह व्यक्ति ${list} एक गोल मेज़ के चारों ओर केंद्र की ओर मुँह करके बैठे हैं।`,te:`${list} అనే ఆరుగురు గుండ్రని బల్ల చుట్టూ కేంద్రం వైపు చూస్తూ కూర్చున్నారు.`},
+    floor:{en:`Seven people, ${list}, live on different floors of a 7-floor building (floor 1 is the lowest).`,hi:`सात व्यक्ति ${list} एक 7 मंज़िला इमारत की अलग-अलग मंज़िलों पर रहते हैं (मंज़िल 1 सबसे नीचे है)।`,te:`${list} అనే ఏడుగురు 7 అంతస్తుల భవనంలో వేర్వేరు అంతస్తుల్లో ఉంటారు (1వ అంతస్తు అన్నిటికన్నా కింద).`},
+    week:{en:`Seven students, ${list}, each have one exam on a different day from Monday to Sunday.`,hi:`सात छात्रों ${list} की एक-एक परीक्षा सोमवार से रविवार के बीच अलग-अलग दिन है।`,te:`${list} అనే ఏడుగురు విద్యార్థులకు సోమవారం నుంచి ఆదివారం వరకు వేర్వేరు రోజుల్లో ఒక్కో పరీక్ష ఉంది.`}}[type];
+  const who=(q,ans,ex)=>{const o=shR(r,[ans,...shR(r,N.filter(x=>x!==ans&&!(ex||[]).includes(x))).slice(0,3)]);return{q,o,a:o.indexOf(ans)}};
+  const num=(q,ans)=>{const o=shR(r,[ans,...shR(r,[0,1,2,3,4,5].filter(x=>x!==ans)).slice(0,3)]).map(String);return{q,o,a:o.indexOf(String(ans))}};
+  const i=shR(r,[...Array(n).keys()]),X=at[i[0]],Y=at[i[1]];
+  const tri=(en,hi,te)=>({en,hi,te});let qs;
+  if(type==='row'){const L=1+Math.floor(r()*(n-2)),gap=Math.abs(i[0]-i[1])-1;
+    qs=[who(tri('Who sits exactly in the middle of the row?','पंक्ति के ठीक बीच में कौन बैठा है?','వరుస సరిగ్గా మధ్యలో ఎవరు కూర్చున్నారు?'),at[3]),
+     who(tri('Who sits at the extreme left end?','सबसे बाएँ सिरे पर कौन बैठा है?','ఎడమ చివరన ఎవరు ఉన్నారు?'),at[0]),
+     who(tri(`Who sits immediately to the right of ${at[L]}?`,`${at[L]} के ठीक दाएँ कौन बैठा है?`,`${at[L]}కు కుడివైపు పక్కన ఎవరు ఉన్నారు?`),at[L+1],[at[L]]),
+     num(tri(`How many people sit between ${X} and ${Y}?`,`${X} और ${Y} के बीच कितने व्यक्ति बैठे हैं?`,`${X}, ${Y} మధ్య ఎంత మంది ఉన్నారు?`),gap),
+     who(tri('Who sits second from the right end?','दाएँ सिरे से दूसरे स्थान पर कौन बैठा है?','కుడి చివర నుంచి 2వ స్థానంలో ఎవరు ఉన్నారు?'),at[n-2])]}
+  else if(type==='circle'){const s=k=>at[(i[0]+k+n)%n];
+    qs=[who(tri(`Who sits opposite ${X}?`,`${X} के सामने कौन बैठा है?`,`${X}కు ఎదురుగా ఎవరు ఉన్నారు?`),s(3),[X]),
+     who(tri(`Who sits immediately to the left of ${X}?`,`${X} के ठीक बाएँ कौन बैठा है?`,`${X}కు ఎడమవైపు పక్కన ఎవరు ఉన్నారు?`),s(1),[X]),
+     who(tri(`Who sits second to the right of ${X}?`,`${X} के दाएँ दूसरे स्थान पर कौन है?`,`${X}కు కుడివైపు 2వ స్థానంలో ఎవరు ఉన్నారు?`),s(-2),[X]),
+     who(tri(`Who sits immediately to the right of ${X}?`,`${X} के ठीक दाएँ कौन बैठा है?`,`${X}కు కుడివైపు పక్కన ఎవరు ఉన్నారు?`),s(-1),[X]),
+     who(tri(`Who sits second to the left of ${X}?`,`${X} के बाएँ दूसरे स्थान पर कौन है?`,`${X}కు ఎడమవైపు 2వ స్థానంలో ఎవరు ఉన్నారు?`),s(2),[X])]}
+  else{const fl=type==='floor',k=2+Math.floor(r()*3),gap=Math.abs(i[0]-i[1])-1,above=n-1-i[0];
+    qs=[fl?who(tri(`Who lives on floor ${k+1}?`,`मंज़िल ${k+1} पर कौन रहता है?`,`${k+1}వ అంతస్తులో ఎవరు ఉంటారు?`),at[k]):who(tri(`Who has the exam on ${DW.en[k]}?`,`${DW.hi[k]} को किसकी परीक्षा है?`,`${DW.te[k]} ఎవరి పరీక్ష ఉంది?`),at[k]),
+     who(fl?tri('Who lives on the topmost floor?','सबसे ऊपरी मंज़िल पर कौन रहता है?','అన్నిటికన్నా పై అంతస్తులో ఎవరు ఉంటారు?'):tri('Whose exam is last, on Sunday?','रविवार को आखिरी परीक्षा किसकी है?','చివరగా ఆదివారం ఎవరి పరీక్ష ఉంది?'),at[n-1]),
+     num(fl?tri(`How many people live between ${X} and ${Y}?`,`${X} और ${Y} के बीच कितने व्यक्ति रहते हैं?`,`${X}, ${Y} మధ్య ఎంత మంది ఉంటారు?`):tri(`How many exams are held between those of ${X} and ${Y}?`,`${X} और ${Y} की परीक्षाओं के बीच कितनी परीक्षाएँ हैं?`,`${X}, ${Y} పరీక్షల మధ్య ఎన్ని పరీక్షలు ఉన్నాయి?`),gap),
+     num(fl?tri(`How many people live above ${X}?`,`${X} के ऊपर कितने व्यक्ति रहते हैं?`,`${X} పైన ఎంత మంది ఉంటారు?`):tri(`How many exams are held after ${X}’s?`,`${X} के बाद कितनी परीक्षाएँ होती हैं?`,`${X} తర్వాత ఎన్ని పరీక్షలు ఉన్నాయి?`),above),
+     who(fl?tri('Who lives on the lowest floor?','सबसे निचली मंज़िल पर कौन रहता है?','అన్నిటికన్నా కింది అంతస్తులో ఎవరు ఉంటారు?'):tri('Whose exam is first, on Monday?','सोमवार को पहली परीक्षा किसकी है?','మొదట సోమవారం ఎవరి పరీక్ష ఉంది?'),at[0])]}
+  const sh={row:['Left to right','बाएँ से दाएँ','ఎడమ నుంచి కుడికి'],circle:['Clockwise','घड़ी की दिशा में','సవ్యదిశలో'],floor:['Floor 1 to 7','मंज़िल 1 से 7','1 నుంచి 7వ అంతస్తు'],week:['Monday to Sunday','सोमवार से रविवार','సోమవారం నుంచి ఆదివారం']}[type];
+  const head={en:'Study the information and answer.',hi:'जानकारी पढ़कर उत्तर दें।',te:'సమాచారం చదివి జవాబివ్వండి.'};
+  const out=qs.map(q=>{const x={s:'Reasoning',tp:'pz',a:q.a};
+    ['en','hi','te'].forEach((l,j)=>x[l]=[`<div class="pzd"><em>${head[l]}</em> ${intro[l]}<ul>${used.map(c=>`<li>${c.t[l]}</li>`).join('')}</ul></div><b>${q.q[l]}</b>`,l==='en'?q.o:null,`${sh[j]}: ${at.join(' → ')}.`]);return x});
+  out.sol=sol;out.clues=used;out.space=space;PZ.set(key,out);return out;
+}
+const PZT=['row','circle','floor','week'];
+
+/* ---------- no repeats: remember what has been shown ---------- */
+const hash=s=>{let h=0;for(let i=0;i<s.length;i++)h=Math.imul(h,31)+s.charCodeAt(i)|0;return h};
+const textKey=id=>{const q=QQ(id);return hash(q.en[0]+'|'+q.en[1].slice().sort().join('|'))};
+function see(id){
+  if(!st.seen)st.seen={};if(!st.gh)st.gh=[];
+  if(typeof id==='number'){st.tick=(st.tick||0)+1;st.seen[id]=st.tick}
+  else if(!id.startsWith('p:')){st.gh.push(textKey(id));if(st.gh.length>1200)st.gh=st.gh.slice(-1000)}
+}
+const wasSeen=id=>!!(st.seen&&st.seen[id]);
+function interleave(ids,R){
+  const g=new Map();shR(R,ids).forEach(i=>{const k=topicOf(QQ(i));if(!g.has(k))g.set(k,[]);g.get(k).push(i)});
+  const lists=shR(R,[...g.values()]),out=[];for(let j=0;out.length<ids.length;j++)lists.forEach(l=>{if(j<l.length)out.push(l[j])});return out;
+}
+/* never-shown first, then the ones shown longest ago */
+const fresh=(ids,R)=>[...interleave(ids.filter(i=>!wasSeen(i)),R),...ids.filter(wasSeen).sort((a,b)=>st.seen[a]-st.seen[b])];
+
+/* ---------- year-pattern papers ---------- */
+const YEARS={ssc:[2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026],bank:[2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026],rrb:[2016,2021,2025,2026]};
+const NOW=2026;
+const yLabel=(k,y)=>k==='rrb'&&y===2021?'2020–21':String(y);
+function scheme(k,y){
+  if(k==='ssc')return y===2016?{min:75}:y>=2026?{min:60,lock:[15,15,15,15]}:{min:60};
+  if(k==='bank')return y<=2017?{min:60}:y<=2024?{min:60,lock:[20,20,20]}:{min:60,lock:[20,20,20],sm:[1,30/35,40/35]};
+  return {min:90};
+}
+const secMark=(m,j)=>{const [p,n]=EX[m.k].mock.m;if(!m.sm)return[p,n];const q=m.sm[j];return[q,q*n/p]};
+const r2=x=>+x.toFixed(2);
+
+/* ---------- saved questions, syllabus words, backup ---------- */
+const SYL={"Analogy & classification":["सादृश्य और वर्गीकरण","సారూప్యం, వర్గీకరణ"],"Series":["श्रृंखला","శ్రేణులు"],"Coding–decoding":["कूट-भाषा","కోడింగ్-డీకోడింగ్"],"Blood relations & directions":["रक्त संबंध और दिशा","రక్త సంబంధాలు, దిశలు"],"Syllogism":["न्याय निगमन","సిలాజిజం"],"Non-verbal reasoning":["अशाब्दिक तर्क","నాన్-వెర్బల్ రీజనింగ్"],"Percentage, profit & loss":["प्रतिशत, लाभ-हानि","శాతాలు, లాభనష్టాలు"],"Interest":["ब्याज","వడ్డీ"],"Time & work":["समय और कार्य","కాలం-పని"],"Speed, distance & time":["चाल, दूरी और समय","వేగం, దూరం, కాలం"],"Algebra":["बीजगणित","బీజగణితం"],"Geometry & mensuration":["ज्यामिति और क्षेत्रमिति","రేఖాగణితం, క్షేత్రమితి"],"Trigonometry":["त्रिकोणमिति","త్రికోణమితి"],"Data interpretation":["आँकड़ा निर्वचन","డేటా ఇంటర్‌ప్రిటేషన్"],"Grammar & error spotting":["व्याकरण और त्रुटि खोज","వ్యాకరణం, తప్పుల గుర్తింపు"],"Vocabulary":["शब्द भंडार","పదజాలం"],"Comprehension & cloze":["गद्यांश और क्लोज़ टेस्ट","కాంప్రహెన్షన్, క్లోజ్ టెస్ట్"],"Static GK (culture, awards, books, days)":["स्टैटिक GK (संस्कृति, पुरस्कार, पुस्तकें, दिवस)","స్టాటిక్ GK (సంస్కృతి, అవార్డులు, పుస్తకాలు, దినోత్సవాలు)"],"History":["इतिहास","చరిత్ర"],"Polity":["राजव्यवस्था","పాలిటీ"],"Geography":["भूगोल","భూగోళం"],"Economy":["अर्थव्यवस्था","ఆర్థిక వ్యవస్థ"],"Science":["विज्ञान","సైన్స్"],"Current affairs":["समसामयिकी","కరెంట్ అఫైర్స్"],"Simplification":["सरलीकरण","సూక్ష్మీకరణ"],"Number series":["संख्या श्रृंखला","సంఖ్యా శ్రేణి"],"Quadratic equations":["द्विघात समीकरण","వర్గ సమీకరణాలు"],"Arithmetic":["अंकगणित","అంకగణితం"],"Puzzles & seating":["पज़ल और बैठक व्यवस्था","పజిల్స్, సీటింగ్"],"Inequality":["असमानता","అసమానతలు"],"Blood relations":["रक्त संबंध","రక్త సంబంధాలు"],"Reading comprehension":["गद्यांश","రీడింగ్ కాంప్రహెన్షన్"],"Cloze test":["क्लोज़ टेस्ट","క్లోజ్ టెస్ట్"],"Error spotting":["त्रुटि खोज","తప్పుల గుర్తింపు"],"Para jumbles":["वाक्य क्रम","వాక్యాల క్రమం"],"Banking awareness":["बैंकिंग जागरूकता","బ్యాంకింగ్ అవగాహన"],"Descriptive writing":["वर्णनात्मक लेखन","వ్యాస రచన"],"Number system":["संख्या पद्धति","సంఖ్యా వ్యవస్థ"],"Percentages & ratio":["प्रतिशत और अनुपात","శాతాలు, నిష్పత్తి"],"Mensuration":["क्षेत्रमिति","క్షేత్రమితి"],"Analogy":["सादृश्य","సారూప్యం"],"Puzzles":["पज़ल","పజిల్స్"],"Venn diagrams":["वेन आरेख","వెన్ చిత్రాలు"],"General science":["सामान्य विज्ञान","జనరల్ సైన్స్"]};
+const syl=x=>lg()==='en'||!SYL[x]?x:SYL[x][LI[lg()]-1];
+const plain=h=>{const d=document.createElement('div');d.innerHTML=h.replace(/<\/(li|em|div|ul)>/g,' </$1>');return d.textContent};
+Object.assign(T.en,{saveQ:'☆ Save',savedQ:'★ Saved',savedT:'Saved questions',histT:'Your recent mock tests',dateT:'Date',backupT:'Back up progress',restoreT:'Restore',backupNote:'Progress stays on this device. Save a backup file to move it to another phone or computer.',restored:'Progress restored.',badFile:'That file is not an Abhyas backup.'});
+Object.assign(T.hi,{saveQ:'☆ सहेजें',savedQ:'★ सहेजा गया',savedT:'सहेजे गए प्रश्न',histT:'आपके हाल के मॉक टेस्ट',dateT:'तारीख',backupT:'प्रगति का बैकअप',restoreT:'वापस लाएँ',backupNote:'प्रगति इसी डिवाइस पर रहती है। दूसरे फ़ोन या कंप्यूटर पर ले जाने के लिए बैकअप फ़ाइल सहेजें।',restored:'प्रगति वापस आ गई।',badFile:'यह फ़ाइल Abhyas का बैकअप नहीं है।'});
+Object.assign(T.te,{saveQ:'☆ సేవ్',savedQ:'★ సేవ్ అయింది',savedT:'సేవ్ చేసిన ప్రశ్నలు',histT:'మీ ఇటీవలి మాక్ టెస్టులు',dateT:'తేదీ',backupT:'ప్రగతి బ్యాకప్',restoreT:'తిరిగి తీసుకురండి',backupNote:'మీ ప్రగతి ఈ పరికరంలోనే ఉంటుంది. మరో ఫోన్ లేదా కంప్యూటర్‌కు మార్చడానికి బ్యాకప్ ఫైల్ సేవ్ చేయండి.',restored:'ప్రగతి తిరిగి వచ్చింది.',badFile:'ఇది Abhyas బ్యాకప్ ఫైల్ కాదు.'});
+const saveBtn=id=>{const on=(st.saved||[]).includes(id);return `<button data-save="${id}" aria-pressed="${on}">${t(on?'savedQ':'saveQ')}</button>`};
+function toggleSave(b){
+  const id=/^\d+$/.test(b.dataset.save)?+b.dataset.save:b.dataset.save,a=st.saved||(st.saved=[]),i=a.indexOf(id);
+  i<0?a.push(id):a.splice(i,1);save();b.textContent=t(i<0?'savedQ':'saveQ');b.setAttribute('aria-pressed',i<0);
+}
+/* a backup file is outside input: keep only values with the expected shape */
+function cleanBackup(d){
+  if(!d||typeof d!=='object'||d.app!=='abhyas'||!d.st)return null;
+  const x=d.st,num=v=>Number.isFinite(v),date=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\d$/.test(v),arr=v=>Array.isArray(v)?v:[];
+  const qid=v=>Number.isInteger(v)?v>=0&&v<Q.length:typeof v==='string'&&(/^p:(row|circle|floor|week):\d{1,10}:[0-4]$/.test(v)||/^g:[QR]:\d{1,10}$/.test(v)||(m=>!!m&&+m[2]<(m[1]==='Q'?GQ:GR).length)(/^n:([QR]):(\d{1,2}):\d{1,10}$/.exec(v)));
+  const o={stats:{},topics:{},seen:{},best:{}};
+  for(const k of SUBJ){const v=x.stats&&x.stats[k];if(v&&num(v.n)&&num(v.c))o.stats[k]={n:v.n,c:v.c}}
+  for(const k in EX){const known=Object.entries(EX[k].syl).flatMap(([g,ts])=>ts.map(y=>g+': '+y));o.topics[k]=arr(x.topics&&x.topics[k]).filter(y=>known.includes(y))}
+  for(const k in x.seen||{})if(/^\d+$/.test(k)&&num(x.seen[k]))o.seen[k]=x.seen[k];
+  for(const k in x.best||{})if(/^(ssc|bank|rrb):\d{4}$/.test(k)&&num(x.best[k]))o.best[k]=x.best[k];
+  o.days=arr(x.days).filter(date);o.wrong=arr(x.wrong).filter(qid);o.saved=arr(x.saved).filter(qid);o.gh=arr(x.gh).filter(num);o.tick=num(x.tick)?x.tick:0;
+  o.hist=arr(x.hist).filter(h=>h&&date(h.d)&&EX[h.k]&&['full','mini','topic','year'].includes(h.kind)&&(h.kind!=='topic'||SUBJ.includes(h.subj))&&(h.kind!=='year'||num(h.year))&&[h.sc,h.max,h.c,h.n].every(num)).map(h=>({d:h.d,k:h.k,kind:h.kind,subj:h.subj,year:h.year,sc:h.sc,max:h.max,c:h.c,n:h.n})).slice(0,30);
+  if(EX[x.exam])o.exam=x.exam;if(date(x.date))o.date=x.date;if(['en','hi','te'].includes(x.lang))o.lang=x.lang;o.size=x.size==='l'?'l':'';
+  return o;
+}
+$('bkp').addEventListener('click',()=>{
+  const {mock,...rest}=st,a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'abhyas',st:rest})],{type:'application/json'}));a.download='abhyas-backup-'+today()+'.json';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+});
+$('rst').addEventListener('click',()=>$('rstf').click());
+function restore(text){
+  let o=null;try{o=cleanBackup(JSON.parse(text))}catch(e){}
+  const m=$('resetMsg');m.hidden=false;
+  if(!o){m.textContent=t('badFile');return false}
+  Object.assign(st,o,{onb:true,daily:null});save();applyText();route();m.hidden=false;m.textContent=t('restored');return true;
+}
+$('rstf').addEventListener('change',e=>{const f=e.target.files[0];if(f)f.text().then(restore);e.target.value=''});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+
 /* ---------- boot ---------- */
 applyText();
 if(!st.lang||!st.onb)drawOnb();
 route();
-if(st.onb&&st.mock&&st.mock.started&&!st.mock.done){if(Date.now()>=st.mock.end)mockSubmit();else cbtOpen()}
+if(st.onb&&st.mock&&st.mock.started&&!st.mock.done)cbtOpen();
 }
 </script>
 </body>
