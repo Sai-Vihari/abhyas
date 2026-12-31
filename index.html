@@ -120,6 +120,11 @@ header .in{display:flex;align-items:center;gap:12px 20px;padding:8px max(5vw,16p
 .chips button{min-height:42px;border-radius:99px;padding:0 16px;border-width:1.5px;font-size:15px}
 .chips button[aria-pressed=true]{background:var(--pen);border-color:var(--pen);color:#fff}
 .narrow{max-width:800px}
+.tpl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;margin-top:18px}
+.tpc{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:6px}.tpc h4{margin:0;font-size:19px}.tpc p{margin:0}.tpc .row{margin-top:auto;padding-top:8px}.tpc button{min-height:46px;font-size:15px;padding:0 14px}.tpc .go{flex:1}
+#tpSec{margin-top:36px;scroll-margin-top:80px}#tpSec .chips{margin-top:16px}
+.tpc.all{grid-column:1/-1;border:2px solid var(--print)}.tpc.all .row{max-width:520px}
+.tph{grid-column:1/-1;margin:10px 0 0;font-size:19px}
 
 /* mock */
 .mgrid{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:28px;align-items:start;margin-top:20px}
@@ -1208,14 +1213,16 @@ const GR=[
    [`'${s1}' అంటే '${t1}', '${s2}' అంటే '${t2}' అయితే, ${ex} విలువ ఎంత?`,`గుర్తులు మార్చగా: ${nx} = ${x}.`])}
 ];
 const GC=new Map();
-const newGen=(t,k,R=Math.random)=>'n:'+t+':'+(k??Math.floor(R()*(t==='Q'?GQ:GR).length))+':'+Math.floor(R()*2147483647);
+/* VT: extra template number -> the topic it belongs to. Year papers (seeded R) keep the first templates, so they stay the same. */
+const VT={Q:{},R:{}};
+const newGen=(t,k,R=Math.random)=>{k=k??Math.floor(R()*(t==='Q'?26:16));if(R===Math.random)k=pk(R,[k,...Object.keys(VT[t]).filter(x=>VT[t][x]===k)]);return'n:'+t+':'+k+':'+Math.floor(R()*2147483647)};
 function QQ(id){
   if(typeof id==='number')return Q[id];
   if(!GC.has(id)){const a=String(id).split(':');
     if(a[0]==='p')return puzzle(a[1],+a[2])[+a[3]];
     if(a[0]==='d')return diSet(+a[1])[+a[2]];
     if(a[0]==='r'||a[0]==='c')return engSet(a[0],+a[1])[+a[2]];
-    const t=a[1],L2=t==='Q'?GQ:GR,r=rng(+a[a.length-1]),k=a[0]==='n'?+a[2]:Math.floor(r()*(t==='Q'?16:10)),x=L2[k](r);x.s=t==='Q'?'Quant':'Reasoning';x.tp=t+k;GC.set(id,x)}
+    const t=a[1],L2=t==='Q'?GQ:GR,r=rng(+a[a.length-1]),k=a[0]==='n'?+a[2]:Math.floor(r()*(t==='Q'?16:10)),x=L2[k](r);x.s=t==='Q'?'Quant':'Reasoning';x.tp=t+(VT[t][k]??k);GC.set(id,x)}
   return GC.get(id);
 }
 
@@ -1250,13 +1257,14 @@ const L='ABCD';
 const LI={en:0,hi:1,te:2};
 const lg=()=>st.lang||'en';
 const t=(k,...a)=>{const v=(T[lg()]||T.en)[k]??T.en[k];return typeof v==='function'?v(...a):v};
-const sn=s=>lg()==='en'||!SN[s]?s:SN[s][LI[lg()]-1];
+const sn=s=>TP[s]?TP[s][LI[lg()]]:lg()==='en'||!SN[s]?s:SN[s][LI[lg()]-1];
 const qx=i=>{const q=QQ(i),x=q[lg()]||q.en;return {q:x[0],o:x[1]||q.en[1],e:x[2]}};
 function day(){if(!st.daily||st.daily.d!==today())st.daily={d:today(),n:0,mock:false,topic:false};return st.daily}
 function markDay(){const d=today();if(!st.days.includes(d))st.days.push(d)}
 
 function record(i,ok){
   const q=QQ(i),s=st.stats[q.s]||(st.stats[q.s]={n:0,c:0});s.n++;if(ok)s.c++;
+  const ts=st.ts||(st.ts={}),x=ts[topicOf(q)]||(ts[topicOf(q)]={n:0,c:0});x.n++;if(ok)x.c++;
   if(ok)st.wrong=st.wrong.filter(x=>x!==i);else if(!st.wrong.includes(i))st.wrong.push(i);
   day().n++;markDay();save();
 }
@@ -1311,11 +1319,12 @@ let mode='my',cur=null,answered=false,pick=null,seen=[],count=0;
 function pool(){
   if(mode==='wrong')return st.wrong.slice();
   const ex=EX[st.exam];
+  if(mode==='General awareness')return poolFor(GA);if(mode==='Banking and computer')return[...tpPool('ba'),...tpPool('co')];
   if(mode.startsWith('tp:'))return Q.map((q,i)=>i).filter(i=>topicOf(Q[i])===mode.slice(3));
   return Q.map((q,i)=>i).filter(i=>mode==='all'||(mode==='my'?(!ex.mock||ex.mock.s.includes(QQ(i).s)):QQ(i).s===mode));
 }
 function drawChips(){
-  const list=[...(mode.startsWith('tp:')?[[mode,tname(mode.slice(3))]]:[]),['my',t('myExam')],['all',t('all')],...(st.wrong.length?[['wrong',t('mistakes')+' ('+st.wrong.length+')']]:[]),...SUBJ.map(s=>[s,sn(s)]),...['di','pz','rc','cl','err','pj','vn','ba'].map(k=>['tp:'+k,tname(k)])].filter((x,i,l)=>l.findIndex(y=>y[0]===x[0])===i);
+  const list=[...(['General awareness','Banking and computer'].includes(mode)?[[mode,sn(mode)]]:[]),...(mode.startsWith('tp:')?[[mode,tname(mode.slice(3))]]:[]),['my',t('myExam')],['all',t('all')],...(st.wrong.length?[['wrong',t('mistakes')+' ('+st.wrong.length+')']]:[]),...SUBJ.map(s=>[s,sn(s)]),...['di','pz','rc','cl','err','pj','vn','ba'].map(k=>['tp:'+k,tname(k)])].filter((x,i,l)=>l.findIndex(y=>y[0]===x[0])===i);
   $('chips').setAttribute('aria-label',t('practice'));
   $('chips').innerHTML=list.map(([k,l])=>`<button data-s="${k}" aria-pressed="${k===mode}">${l}</button>`).join('');
 }
@@ -1423,10 +1432,9 @@ function plan(k,kind,subj,year){
   return {secs,n:secs.reduce((a,s)=>a+s.ids.length,0),min:M.min,lock:M.lock,sm:M.sm};
 }
 const mkKey=()=>EX[st.mk]&&EX[st.mk].mock?st.mk:(EX[st.exam].mock?st.exam:'ssc');
-function mockTitle(m){return EX[m.k].n+' · '+(m.kind==='year'?t('yearPaper',yLabel(m.k,m.year)):m.kind==='full'?t('fullMock'):m.kind==='mini'?t('miniMock'):t('topicMock')+': '+sn(m.subj))}
+function mockTitle(m){return EX[m.k].n+' · '+(m.kind==='year'?t('yearPaper',yLabel(m.k,m.year)):m.kind==='full'?t('fullMock'):m.kind==='mini'?t('miniMock'):t(m.kind==='section'?'subjMock':'topicMock')+': '+sn(m.subj))}
 function mockSetup(){
   const ks=Object.keys(EX),k=mkKey(),ex=EX[k],f=meta(k,'full'),mi=meta(k,'mini');
-  const subj=st.msubj||'Polity',tp=meta(k,'topic',subj);
   const resume=st.mock&&st.mock.started&&!st.mock.done;
   $('mockArea').innerHTML=`${resume?`<div class="note"><p style="margin:0 0 10px">${t('resumeMsg')} ${mockTitle(st.mock)}</p><button class="go" id="mresume">${t('resume')}</button></div>`:''}
   <div class="setup"><div><label for="mexam">${t('pattern')}</label><select id="mexam">${ks.map(x=>`<option value="${x}" ${x===k?'selected':''}>${EX[x].n} · ${EX[x].paper}</option>`).join('')}</select></div></div>
@@ -1434,11 +1442,12 @@ function mockSetup(){
   <div class="tests">
    <article class="test"><h3>${t('fullMock')}</h3><p style="margin:0">${t('fullDesc',f.n,f.min)}</p><div class="steps">${f.secs.map(s=>`<span>${sn(s[0])} · ${s[2]}</span>`).join('')}</div><p class="small" style="margin:0">${t('fullNote')}</p><button class="go big" data-kind="full">${t('start')}</button></article>
    <article class="test"><h3>${t('miniMock')}</h3><p style="margin:0">${t('miniDesc',mi.n,mi.min)}</p><div class="steps">${mi.secs.map(s=>`<span>${sn(s[0])} · ${s[2]}</span>`).join('')}</div><button class="go" data-kind="mini">${t('start')}</button></article>
-   <article class="test"><h3>${t('topicMock')}</h3><p style="margin:0">${t('topicDesc')}</p><div style="display:grid;gap:4px"><label for="msubj">${t('subject')}</label><select id="msubj">${SUBJ.map(s=>`<option value="${s}" ${s===subj?'selected':''}>${sn(s)} · ${topicN(s)}</option>`).join('')}</select></div><p class="small" style="margin:0" id="tpinfo">${tp.n} ${t('questions')} · ${tp.min} ${t('minutes')}</p><button class="go" data-kind="topic">${t('start')}</button></article>
   </div>
+  <section id="tpSec"><h3>${t('topicsTitle')}</h3><p>${t('topicsLead')}</p><div id="tpArea"></div></section>
   <article class="test yp"><h3>${t('yearTitle')}</h3><p style="margin:0">${t('yearDesc')}</p><div class="yrs2">${YEARS[k].map(y=>{const sc=scheme(k,y),b=(st.best||{})[k+':'+y];return `<button data-year="${y}"><b>${yLabel(k,y)}</b><span>${b!=null?t('best',b):sc.min+' '+t('minutes')+(sc.lock?' 🔒':'')}</span></button>`}).join('')}</div></article>
   ${(st.hist||[]).length?`<article class="test yp"><h3>${t('histT')}</h3><table class="rtable stack"><thead><tr><th>${t('dateT')}</th><th>${t('mock')}</th><th>${t('score')}</th><th>${t('right')}</th></tr></thead><tbody>${st.hist.slice(0,10).map(h=>`<tr><td>${h.d}</td><td>${mockTitle(h)}</td><td>${h.sc} / ${h.max}</td><td>${h.c} / ${h.n}</td></tr>`).join('')}</tbody></table></article>`:''}
   <p class="small" style="margin-top:16px">${t('cbtNote')}</p>`;
+  drawTopics();
 }
 function mockView(){
   const m=st.mock;
@@ -1446,11 +1455,11 @@ function mockView(){
   if(m&&m.started&&Date.now()>=m.end){mockSubmit();return}
   mockSetup();
 }
-function mockCreate(kind,year){
-  const k=mkKey(),subj=st.msubj||'Polity',p=plan(k,kind,subj,year);
+function mockCreate(kind,year,tp){
+  const k=mkKey(),p=kind==='section'?secPlan(k,tp):tp?tpPlan(k,tp):plan(k,kind,null,year);
   const ids=p.secs.flatMap(s=>s.ids),sec=p.secs.flatMap((s,j)=>s.ids.map(()=>j)),N=ids.length;
   ids.forEach(see);
-  st.mock={k,kind,year:year||null,lock:p.lock,sm:p.sm,cs:0,subj:kind==='topic'?subj:null,secs:p.secs.map(s=>s.n),ids,sec,ans:Array(N).fill(null),rev:Array(N).fill(false),vis:Array(N).fill(false),spent:Array(N).fill(0),i:0,min:p.min,end:0,started:false,done:false};
+  st.mock={k,kind,tp:!!tp,year:year||null,lock:p.lock,sm:p.sm,cs:0,subj:tp||null,secs:p.secs.map(s=>s.n),ids,sec,ans:Array(N).fill(null),rev:Array(N).fill(false),vis:Array(N).fill(false),spent:Array(N).fill(0),i:0,min:p.min,end:0,started:false,done:false};
   save();cbtOpen();
 }
 /* locked sections: move on when a section's time is over; true if the test has ended */
@@ -1572,7 +1581,8 @@ function mockSubmit(){
   acc();clearInterval(tick);lastTs=0;const m=st.mock;m.done=true;confirmOpen=false;
   if(!m.counted){m.ids.forEach((id,i)=>{if(m.ans[i]!=null)record(id,m.ans[i]===QQ(id).a)});m.counted=true;day().mock=true;markDay();
     const tot=m.ids.reduce((a,id,i)=>{const [p,n]=secMark(m,m.sec[i]),x=m.ans[i];a.max+=p;if(x!=null){if(x===QQ(id).a){a.sc+=p;a.c++}else a.sc-=n}return a},{sc:0,max:0,c:0});
-    st.hist=[{d:today(),k:m.k,kind:m.kind,subj:m.subj,year:m.year,sc:r2(tot.sc),max:r2(tot.max),c:tot.c,n:m.ids.length},...(st.hist||[])].slice(0,30);
+    st.hist=[{d:today(),k:m.k,kind:m.kind,tp:!!m.tp,subj:m.subj,year:m.year,sc:r2(tot.sc),max:r2(tot.max),c:tot.c,n:m.ids.length},...(st.hist||[])].slice(0,30);
+    if(m.tp&&m.ids.length){const pc=Math.round(tot.c/m.ids.length*100),b=st.tb||(st.tb={});b[m.subj]=Math.max(b[m.subj]||0,pc)}
     if(m.kind==='year'){const sc=r2(m.ids.reduce((a,id,i)=>{const [p,n]=secMark(m,m.sec[i]);return m.ans[i]==null?a:a+(m.ans[i]===QQ(id).a?p:-n)},0)),b=st.best||(st.best={}),key=m.k+':'+m.year;if(b[key]==null||sc>b[key])b[key]=sc}}
   save();$('cbt').hidden=true;document.body.style.overflow='';drawNav();
   if(view()==='mock'){mockResult();window.scrollTo(0,0)}else goTo('mock');
@@ -1608,20 +1618,24 @@ function mockResult(){
    <table class="rtable stack"><thead><tr><th>${t('section')}</th><th>${t('attempted')}</th><th>${t('right')}</th><th>${t('wrong')}</th><th>${t('score')}</th><th>${t('timeSpent')}</th></tr></thead>
    <tbody>${by.map((b,j)=>row(sn(m.secs[j]),b,'tr')).join('')}${by.length>1?row('<b>'+t('total')+'</b>',T0,'tr'):''}</tbody></table>
    ${analysis(m)}
-   <div class="row"><button class="go" id="magain">${t('newMock')}</button>${T0.w?`<a href="#revise">${t('reviseWrong')}</a>`:''}</div>
+   <div class="row">${m.tp?`<button class="go" data-again="1">${t('againTopic')}</button><button id="mtopics">${t('allTopics')}</button>`:''}<button class="${m.tp?'':'go'}" id="magain">${t('newMock')}</button>${T0.w?`<a href="#revise">${t('reviseWrong')}</a>`:''}</div>
    <div class="rev">${m.ids.map((id,i)=>{const q=QQ(id),x=qx(id),a=m.ans[i];const tag=a==null?t('skipped'):a===q.a?t('right'):t('wrong');
      return `<details><summary>${t('question')} ${i+1} · ${tag} · ${sn(q.s)} · ${fmt(m.spent[i]||0)}</summary><div>${x.q}</div><p>${t('yourAns')}: ${a==null?t('none'):(a+1)+') '+x.o[a]}<br>${t('answerIs')}: ${q.a+1}) ${x.o[q.a]}</p><p class="small">${x.e}</p>${saveBtn(id)}</details>`}).join('')}</div></div>`;
 }
 $('mockArea').addEventListener('change',e=>{
   if(e.target.id==='mexam'){st.mk=e.target.value;save();mockSetup()}
-  if(e.target.id==='msubj'){st.msubj=e.target.value;save();const p=meta(mkKey(),'topic',st.msubj);$('tpinfo').textContent=`${p.n} ${t('questions')} · ${p.min} ${t('minutes')}`}
+  if(e.target.id==='tplen'){st.tn=+e.target.value;save();drawTopics();$('tplen').focus()}
 });
 $('mockArea').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.save!=null){toggleSave(b);return}
   if(b.dataset.tp){const k=b.dataset.tp;mode=TP[k]?'tp:'+k:k;cur=null;seen=[];goTo('practice');return}
+  if(b.dataset.again){mockCreate(st.mock.kind,null,st.mock.subj);return}
+  if(b.id==='mtopics'){st.mock=null;save();mockSetup();$('tpSec').scrollIntoView();return}
+  if(b.dataset.tg){st.tg=b.dataset.tg;save();drawTopics();$('tpArea').querySelector('[data-tg][aria-pressed=true]').focus({preventScroll:true});return}
+  if(b.dataset.tpp){mode=b.dataset.tpp;cur=null;seen=[];count=0;goTo('practice');return}
   if(b.dataset.year){if(st.mock&&st.mock.started&&!st.mock.done&&!b.dataset.sure){b.dataset.sure=1;b.textContent=t('replaceTest');return}mockCreate('year',+b.dataset.year);return}
-  if(b.dataset.kind){if(st.mock&&st.mock.started&&!st.mock.done&&!b.dataset.sure){b.dataset.sure=1;b.textContent=t('replaceTest');return}mockCreate(b.dataset.kind);return}
+  if(b.dataset.kind){if(st.mock&&st.mock.started&&!st.mock.done&&!b.dataset.sure){b.dataset.sure=1;b.textContent=t('replaceTest');return}mockCreate(b.dataset.kind,null,b.dataset.tpt);return}
   if(b.id==='mresume'){cbtOpen();return}
   if(b.id==='magain'){st.mock=null;save();mockSetup()}
 });
@@ -1700,7 +1714,7 @@ function drawAcc(){
 }
 $('reset').addEventListener('click',e=>{
   const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent=t('clearSure');return}
-  st=Object.assign(st,{stats:{},days:[],topics:{},date:'',mock:null,wrong:[],daily:null,seen:{},gh:[],tick:0,best:{},saved:[],hist:[]});save();delete b.dataset.sure;b.textContent=t('clearAll');
+  st=Object.assign(st,{stats:{},days:[],topics:{},date:'',mock:null,wrong:[],daily:null,seen:{},gh:[],tick:0,best:{},saved:[],hist:[],ts:{},tb:{}});save();delete b.dataset.sure;b.textContent=t('clearAll');
   drawPlanner();drawAcc();drawNav();const m=$('resetMsg');m.hidden=false;m.textContent=t('cleared');
 });
 
@@ -1931,8 +1945,11 @@ function cleanBackup(d){
   for(const k in EX){const known=Object.entries(EX[k].syl).flatMap(([g,ts])=>ts.map(y=>g+': '+y));o.topics[k]=arr(x.topics&&x.topics[k]).filter(y=>known.includes(y))}
   for(const k in x.seen||{})if(/^(\d+|[rc]:\d{1,2})$/.test(k)&&num(x.seen[k]))o.seen[k]=x.seen[k];
   for(const k in x.best||{})if(/^(ssc|bank|rrb):\d{4}$/.test(k)&&num(x.best[k]))o.best[k]=x.best[k];
+  o.ts={};o.tb={};const tk=k=>SUBJ.includes(k)||Object.hasOwn(TP,k)||Object.keys(EX).some(e=>tpGroups(e).some(g=>g[0]===k));
+  for(const k in x.ts||{}){const v=x.ts[k];if(tk(k)&&v&&num(v.n)&&num(v.c))o.ts[k]={n:v.n,c:v.c}}
+  for(const k in x.tb||{})if(tk(k)&&num(x.tb[k]))o.tb[k]=x.tb[k];
   o.days=arr(x.days).filter(date);o.wrong=arr(x.wrong).filter(qid);o.saved=arr(x.saved).filter(qid);o.gh=arr(x.gh).filter(num);o.tick=num(x.tick)?x.tick:0;
-  o.hist=arr(x.hist).filter(h=>h&&date(h.d)&&EX[h.k]&&['full','mini','topic','year'].includes(h.kind)&&(h.kind!=='topic'||SUBJ.includes(h.subj))&&(h.kind!=='year'||num(h.year))&&[h.sc,h.max,h.c,h.n].every(num)).map(h=>({d:h.d,k:h.k,kind:h.kind,subj:h.subj,year:h.year,sc:h.sc,max:h.max,c:h.c,n:h.n})).slice(0,30);
+  o.hist=arr(x.hist).filter(h=>h&&date(h.d)&&EX[h.k]&&['full','mini','topic','section','year'].includes(h.kind)&&(!['topic','section'].includes(h.kind)||tk(h.subj))&&(h.kind!=='year'||num(h.year))&&[h.sc,h.max,h.c,h.n].every(num)).map(h=>({d:h.d,k:h.k,kind:h.kind,tp:h.tp===true,subj:h.subj,year:h.year,sc:h.sc,max:h.max,c:h.c,n:h.n})).slice(0,30);
   if(EX[x.exam])o.exam=x.exam;if(date(x.date))o.date=x.date;if(['en','hi','te'].includes(x.lang))o.lang=x.lang;o.size=x.size==='l'?'l':'';
   return o;
 }
@@ -2142,6 +2159,105 @@ const NT=['Formulas and rules to revise','दोहराने के सूत
 function drawNotes(){
   const j=LI[lg()];if($('notes').dataset.l===lg())return;$('notes').dataset.l=lg();
   $('notes').innerHTML=`<h3>${NT[j]}</h3>${NOTES.map(([h,l])=>`<details><summary>${h[j]}</summary><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul></details>`).join('')}`;
+}
+
+/* ---------- more question types for topics that had few (always append at the end) ---------- */
+const addT=(t,k,...f)=>f.forEach(g=>{const L2=t==='Q'?GQ:GR;VT[t][L2.length]=k;L2.push(g)});
+const PAIR=(()=>{const a=[],b=[];for(let x=3;x<=60;x++)for(let y=x+1;y<=72;y++){if(x*y%(x+y)===0)a.push([x,y,x*y/(x+y)]);if(x*y%(y-x)===0&&x*y/(y-x)<=90)b.push([x,y,x*y/(y-x)])}return{sum:a,dif:b}})();
+addT('Q',5,
+ r=>{const a=ri(r,2,6),b=ri(r,2,6),c=ri(r,2,6),d=ri(r,2,5),m1=a*b,d1=c*d,m2=b===c?a*c*d:a*c,d2=b===c?b:b*d;
+  return G(mc(r,d2,[d1,d2+2,d2*2,d2+5]),[`${m1} men can finish a work in ${d1} days. In how many days can ${m2} men finish it?`,`${m1} × ${d1} = ${m1*d1} man-days; ${m1*d1} / ${m2} = ${d2} days.`],[`${m1} आदमी एक काम ${d1} दिन में पूरा करते हैं। ${m2} आदमी उसे कितने दिन में पूरा करेंगे?`,`${m1} × ${d1} = ${m1*d1}; ${m1*d1} / ${m2} = ${d2} दिन।`],[`${m1} మంది ఒక పనిని ${d1} రోజుల్లో పూర్తి చేస్తారు. ${m2} మంది ఆ పనిని ఎన్ని రోజుల్లో పూర్తి చేస్తారు?`,`${m1} × ${d1} = ${m1*d1}; ${m1*d1} / ${m2} = ${d2} రోజులు.`])},
+ r=>{const [a,b,T]=pk(r,PAIR.sum);
+  return G(mc(r,b,[a+T,b+T,b-T,b+4]),[`A and B together finish a work in ${T} days. A alone takes ${a} days. In how many days can B alone finish it?`,`1/${T} − 1/${a} = 1/${b}, so ${b} days.`],[`A और B मिलकर एक काम ${T} दिन में पूरा करते हैं। A अकेले ${a} दिन लेता है। B अकेले कितने दिन लेगा?`,`1/${T} − 1/${a} = 1/${b}, यानी ${b} दिन।`],[`A, B కలిసి ఒక పనిని ${T} రోజుల్లో పూర్తి చేస్తారు. A ఒక్కడే ${a} రోజుల్లో చేస్తాడు. B ఒక్కడే ఎన్ని రోజుల్లో చేస్తాడు?`,`1/${T} − 1/${a} = 1/${b}, కాబట్టి ${b} రోజులు.`])});
+addT('Q',7,
+ r=>{const h=ri(r,1,4),g=ri(r,1,4),k=ri(r,2,7),u=ri(r,20,55),v=u+(h+g)*k,s=u+g*k,D=h*u+g*v;
+  return G(mc(r,s,[u+h*k,s+3,s-2,s+5]),[`A car runs for ${h} h at ${u} km/h and then for ${g} h at ${v} km/h. What is its average speed (km/h)?`,`Distance = ${h*u} + ${g*v} = ${D} km; time = ${h+g} h; ${D} / ${h+g} = ${s}.`],[`एक कार ${h} घंटे ${u} किमी/घंटा और फिर ${g} घंटे ${v} किमी/घंटा की चाल से चलती है। औसत चाल (किमी/घंटा) क्या है?`,`दूरी = ${D} किमी; समय = ${h+g} घंटे; ${D} / ${h+g} = ${s}।`],[`ఒక కారు ${h} గంటలు ${u} కి.మీ/గం, తర్వాత ${g} గంటలు ${v} కి.మీ/గం వేగంతో వెళ్తుంది. సగటు వేగం (కి.మీ/గం) ఎంత?`,`దూరం = ${D} కి.మీ; సమయం = ${h+g} గంటలు; ${D} / ${h+g} = ${s}.`])},
+ r=>{const m=pk(r,[10,12,15,20,30,40,45,50]),f=60/gcd(60,m),v=f*Math.ceil(ri(r,24,96)/f),d=v*m/60;
+  return G(mc(r,v,[v+f,v-f,v+10,v+6]),[`A bus covers ${d} km in ${m} minutes. What is its average speed (km/h)?`,`${d} × 60 / ${m} = ${v} km/h.`],[`एक बस ${m} मिनट में ${d} किमी चलती है। उसकी औसत चाल (किमी/घंटा) क्या है?`,`${d} × 60 / ${m} = ${v} किमी/घंटा।`],[`ఒక బస్సు ${m} నిమిషాల్లో ${d} కి.మీ వెళ్తుంది. దాని సగటు వేగం (కి.మీ/గం) ఎంత?`,`${d} × 60 / ${m} = ${v} కి.మీ/గం.`])});
+addT('Q',13,
+ r=>{const b=ri(r,5,30),l=b+ri(r,2,20),P=2*(l+b),A=l*b;
+  return G(mc(r,A,[A+l,A-b,l*(b+2),P*2]),[`The perimeter of a rectangle is ${P} cm and its length is ${l} cm. What is its area (cm²)?`,`Breadth = ${P}/2 − ${l} = ${b} cm; area = ${l} × ${b} = ${A}.`],[`एक आयत का परिमाप ${P} सेमी और लंबाई ${l} सेमी है। क्षेत्रफल (सेमी²) क्या है?`,`चौड़ाई = ${P}/2 − ${l} = ${b} सेमी; क्षेत्रफल = ${l} × ${b} = ${A}।`],[`ఒక దీర్ఘచతురస్రం చుట్టుకొలత ${P} సెం.మీ, పొడవు ${l} సెం.మీ. దాని వైశాల్యం (సెం.మీ²) ఎంత?`,`వెడల్పు = ${P}/2 − ${l} = ${b} సెం.మీ; వైశాల్యం = ${l} × ${b} = ${A}.`])},
+ r=>{const l=ri(r,6,20),b=ri(r,4,12),h=ri(r,3,10),S=2*(l*b+b*h+l*h);
+  return G(mc(r,S,[S/2,l*b*h,S+2*l,S-2*b]),[`Find the total surface area (cm²) of a cuboid ${l} cm × ${b} cm × ${h} cm.`,`2(lb + bh + lh) = 2(${l*b} + ${b*h} + ${l*h}) = ${S}.`],[`${l} सेमी × ${b} सेमी × ${h} सेमी घनाभ का कुल पृष्ठीय क्षेत्रफल (सेमी²) ज्ञात करें।`,`2(lb + bh + lh) = 2(${l*b} + ${b*h} + ${l*h}) = ${S}।`],[`${l} సెం.మీ × ${b} సెం.మీ × ${h} సెం.మీ దీర్ఘఘనం సంపూర్ణతల వైశాల్యం (సెం.మీ²) ఎంత?`,`2(lb + bh + lh) = 2(${l*b} + ${b*h} + ${l*h}) = ${S}.`])},
+ r=>{const R=pk(r,[7,14,21]),h=ri(r,4,25),V=22*R*R*h/7;
+  return G(mc(r,V,[44*R*h/7,V/2,V+22*R,V*2]),[`Find the volume (cm³) of a cylinder of radius ${R} cm and height ${h} cm. Take π = 22/7.`,`πr²h = 22/7 × ${R} × ${R} × ${h} = ${V}.`],[`${R} सेमी त्रिज्या और ${h} सेमी ऊँचाई वाले बेलन का आयतन (सेमी³) ज्ञात करें। π = 22/7 लें।`,`πr²h = 22/7 × ${R} × ${R} × ${h} = ${V}।`],[`వ్యాసార్థం ${R} సెం.మీ, ఎత్తు ${h} సెం.మీ ఉన్న స్థూపం ఘనపరిమాణం (సెం.మీ³) ఎంత? π = 22/7 తీసుకోండి.`,`πr²h = 22/7 × ${R} × ${R} × ${h} = ${V}.`])});
+addT('Q',14,
+ r=>{const x=10*ri(r,1,6),y=10*ri(r,1,6),a=x+y+x*y/100;
+  return G(mc(r,a,[x+y,x*y/100,a+5,a-3],v=>v+'%'),[`A price rises by ${x}% and then again by ${y}%. What is the total percent increase?`,`${x} + ${y} + (${x} × ${y})/100 = ${a}%.`],[`एक कीमत पहले ${x}% और फिर ${y}% बढ़ती है। कुल कितने प्रतिशत वृद्धि हुई?`,`${x} + ${y} + (${x} × ${y})/100 = ${a}%।`],[`ఒక ధర ముందు ${x}%, తర్వాత మళ్లీ ${y}% పెరిగింది. మొత్తం ఎంత శాతం పెరిగింది?`,`${x} + ${y} + (${x} × ${y})/100 = ${a}%.`])},
+ r=>{const x=10*ri(r,1,5),y=pk(r,[10,20,30,40]),a=x+y-x*y/100;
+  return G(mc(r,a,[x+y,x*y/100,a+4,a-3],v=>v+'%'),[`Two successive discounts of ${x}% and ${y}% are equal to what single discount?`,`${x} + ${y} − (${x} × ${y})/100 = ${a}%.`],[`${x}% और ${y}% की दो क्रमिक छूट किस एक छूट के बराबर हैं?`,`${x} + ${y} − (${x} × ${y})/100 = ${a}%।`],[`${x}%, ${y}% రెండు వరుస తగ్గింపులు ఎంత శాతం ఒకే తగ్గింపుకు సమానం?`,`${x} + ${y} − (${x} × ${y})/100 = ${a}%.`])});
+addT('Q',17,
+ r=>{const a=ri(r,3,15),b=ri(r,2,12),S=a+b,P=a*b,x=S*S-2*P;
+  return G(mc(r,x,[S*S,S*S-P,S*S+2*P]),[`If a + b = ${S} and ab = ${P}, find a² + b².`,`(a + b)² − 2ab = ${S*S} − ${2*P} = ${x}.`],[`यदि a + b = ${S} और ab = ${P} हो, तो a² + b² ज्ञात करें।`,`(a + b)² − 2ab = ${S*S} − ${2*P} = ${x}।`],[`a + b = ${S}, ab = ${P} అయితే, a² + b² ఎంత?`,`(a + b)² − 2ab = ${S*S} − ${2*P} = ${x}.`])},
+ r=>{const x=ri(r,2,20),a=ri(r,3,12),c=ri(r,2,a-1),b=ri(r,3,40),d=(a-c)*x+b;
+  return G(mc(r,x,[x+1,x+3,x-1,x*2]),[`Solve for x: ${a}x + ${b} = ${c}x + ${d}`,`${a-c===1?"":a-c}x = ${d-b}, so x = ${x}.`],[`x का मान ज्ञात करें: ${a}x + ${b} = ${c}x + ${d}`,`${a-c===1?"":a-c}x = ${d-b}, यानी x = ${x}।`],[`x విలువ కనుగొనండి: ${a}x + ${b} = ${c}x + ${d}`,`${a-c===1?"":a-c}x = ${d-b}, కాబట్టి x = ${x}.`])});
+addT('Q',18,
+ r=>{const [a,b,c]=pk(r,[[3,4,5],[5,12,13],[8,15,17],[7,24,25],[20,21,29]]),k=ri(r,1,6);
+  return G(mc(r,c*k,[(a+b)*k,(c+1)*k,(c-1)*k,b*k]),[`The two shorter sides of a right-angled triangle are ${a*k} cm and ${b*k} cm. Find the hypotenuse (cm).`,`√(${a*k}² + ${b*k}²) = √${(c*k)**2} = ${c*k}.`],[`एक समकोण त्रिभुज की दो छोटी भुजाएँ ${a*k} सेमी और ${b*k} सेमी हैं। कर्ण (सेमी) ज्ञात करें।`,`√(${a*k}² + ${b*k}²) = √${(c*k)**2} = ${c*k}।`],[`ఒక లంబకోణ త్రిభుజం రెండు చిన్న భుజాలు ${a*k} సెం.మీ, ${b*k} సెం.మీ. కర్ణం (సెం.మీ) ఎంత?`,`√(${a*k}² + ${b*k}²) = √${(c*k)**2} = ${c*k}.`])},
+ r=>{const a=ri(r,25,85),b=ri(r,25,85),c=180-a-b;
+  return G(mc(r,c,[c+10,180-a,180-b,c-5],v=>v+'°'),[`Two angles of a triangle are ${a}° and ${b}°. What is the third angle?`,`180 − ${a} − ${b} = ${c}°.`],[`एक त्रिभुज के दो कोण ${a}° और ${b}° हैं। तीसरा कोण कितना है?`,`180 − ${a} − ${b} = ${c}°।`],[`ఒక త్రిభుజంలో రెండు కోణాలు ${a}°, ${b}°. మూడో కోణం ఎంత?`,`180 − ${a} − ${b} = ${c}°.`])},
+ r=>{const n=pk(r,[5,6,8,9,10,12,15,18,20]),x=180-360/n;
+  return G(mc(r,x,[360/n,x+6,x-12],v=>v+'°'),[`What is each interior angle of a regular polygon with ${n} sides?`,`180 − 360/${n} = ${x}°.`],[`${n} भुजाओं वाले सम बहुभुज का प्रत्येक आंतरिक कोण कितना है?`,`180 − 360/${n} = ${x}°।`],[`${n} భుజాలు ఉన్న క్రమ బహుభుజిలో ఒక్కో అంతర కోణం ఎంత?`,`180 − 360/${n} = ${x}°.`])});
+addT('Q',22,
+ r=>{const [a,b,T]=pk(r,PAIR.sum);
+  return G(mc(r,T,[Math.round((a+b)/2),b-a,T+2,T+5]),[`Two pipes can fill a tank in ${a} minutes and ${b} minutes. If both are open, in how many minutes will the tank fill?`,`1/${a} + 1/${b} = 1/${T}, so ${T} minutes.`],[`दो पाइप एक टंकी को ${a} मिनट और ${b} मिनट में भरते हैं। दोनों खुले हों तो टंकी कितने मिनट में भरेगी?`,`1/${a} + 1/${b} = 1/${T}, यानी ${T} मिनट।`],[`రెండు పైపులు ఒక ట్యాంకును ${a} నిమిషాల్లో, ${b} నిమిషాల్లో నింపుతాయి. రెండూ తెరిస్తే ట్యాంకు ఎన్ని నిమిషాల్లో నిండుతుంది?`,`1/${a} + 1/${b} = 1/${T}, కాబట్టి ${T} నిమిషాలు.`])},
+ r=>{const [a,b,T]=pk(r,PAIR.dif);
+  return G(mc(r,T,[a+b,b-a,T+4,T+6]),[`A pipe fills a tank in ${a} minutes, but a leak can empty the full tank in ${b} minutes. In how many minutes will the empty tank fill with the leak open?`,`1/${a} − 1/${b} = 1/${T}, so ${T} minutes.`],[`एक पाइप टंकी को ${a} मिनट में भरता है, पर एक रिसाव भरी टंकी को ${b} मिनट में खाली कर देता है। रिसाव के साथ खाली टंकी कितने मिनट में भरेगी?`,`1/${a} − 1/${b} = 1/${T}, यानी ${T} मिनट।`],[`ఒక పైపు ట్యాంకును ${a} నిమిషాల్లో నింపుతుంది, కానీ ఒక లీకు నిండిన ట్యాంకును ${b} నిమిషాల్లో ఖాళీ చేస్తుంది. లీకు ఉండగా ఖాళీ ట్యాంకు ఎన్ని నిమిషాల్లో నిండుతుంది?`,`1/${a} − 1/${b} = 1/${T}, కాబట్టి ${T} నిమిషాలు.`])});
+const AZ='ABCDEFGHIJKLMNOPQRSTUVWXYZ',near=(r,i)=>shR(r,[-3,-2,-1,1,2,3].map(d=>i+d).filter(x=>x>=0&&x<26)).slice(0,3).map(x=>AZ[x]);
+addT('R',6,
+ r=>{const m=ri(r,0,15),k=ri(r,3,10),i=m+k;return G(pickSet(r,AZ[i],near(r,i)),[`Which letter is ${k} places to the right of ${AZ[m]} in the English alphabet?`,`${AZ[m]} is letter ${m+1}; ${m+1} + ${k} = ${i+1} = ${AZ[i]}.`],[`अंग्रेज़ी वर्णमाला में ${AZ[m]} के दाईं ओर ${k} स्थान पर कौन सा अक्षर है?`,`${AZ[m]} = ${m+1}; ${m+1} + ${k} = ${i+1} = ${AZ[i]}।`],[`ఇంగ్లీష్ అక్షరమాలలో ${AZ[m]} కి కుడివైపు ${k} స్థానాల తర్వాత ఏ అక్షరం ఉంటుంది?`,`${AZ[m]} = ${m+1}; ${m+1} + ${k} = ${i+1} = ${AZ[i]}.`])},
+ r=>{const a=ri(r,0,15),k=ri(r,2,5),i=a+k,b=i+k;return G(pickSet(r,AZ[i],near(r,i)),[`Which letter is exactly midway between ${AZ[a]} and ${AZ[b]} in the English alphabet?`,`(${a+1} + ${b+1}) / 2 = ${i+1} = ${AZ[i]}.`],[`अंग्रेज़ी वर्णमाला में ${AZ[a]} और ${AZ[b]} के ठीक बीच में कौन सा अक्षर है?`,`(${a+1} + ${b+1}) / 2 = ${i+1} = ${AZ[i]}।`],[`ఇంగ్లీష్ అక్షరమాలలో ${AZ[a]}, ${AZ[b]} లకు సరిగ్గా మధ్యలో ఉన్న అక్షరం ఏది?`,`(${a+1} + ${b+1}) / 2 = ${i+1} = ${AZ[i]}.`])});
+addT('R',7,
+ r=>{const m=ri(r,5,58),x=6*m;return G(mc(r,x,[x+6,x-6,5*m,x+12],v=>v+'°'),[`Through how many degrees does the minute hand of a clock turn in ${m} minutes?`,`The minute hand turns 6° a minute: ${m} × 6 = ${x}°.`],[`घड़ी की मिनट की सुई ${m} मिनट में कितने डिग्री घूमती है?`,`मिनट की सुई एक मिनट में 6° घूमती है: ${m} × 6 = ${x}°।`],[`గడియారంలో నిమిషాల ముల్లు ${m} నిమిషాల్లో ఎన్ని డిగ్రీలు తిరుగుతుంది?`,`నిమిషాల ముల్లు నిమిషానికి 6° తిరుగుతుంది: ${m} × 6 = ${x}°.`])});
+
+/* ---------- topics: practice or a timed test on one topic ---------- */
+Object.assign(T.en,{topicsTitle:'Subject and topic tests',topicsLead:'Choose a subject. Test the whole subject, or one topic at a time.',whole:s=>`Whole ${s}`,wholeNote:'All topics mixed. Same length and time as this section in the real exam.',mixAll:'All topics mixed.',byTopicIn:s=>`${s}: topic by topic`,subjMock:'Subject-wise test',topicMock:'Topic-wise test',testLen:'Questions in a test',newQs:'Questions change every time',nQs:n=>`${n} questions`,tpDone:(n,p)=>`${n} answered · ${p}% right`,tpNew:'Not started',tpBest:p=>`Best test: ${p}%`,tpPractice:'Practise',tpTest:(n,m)=>`Mock test · ${n} Q · ${m} min`,againTopic:'Another test like this',allTopics:'All topics'});
+Object.assign(T.hi,{topicsTitle:'विषय और टॉपिक टेस्ट',topicsLead:'एक विषय चुनें। पूरे विषय का टेस्ट दें, या एक-एक टॉपिक का।',whole:s=>`पूरा विषय: ${s}`,wholeNote:'सभी टॉपिक मिले हुए। असली परीक्षा के इस सेक्शन जितने प्रश्न और समय।',mixAll:'सभी टॉपिक मिले हुए।',byTopicIn:s=>`${s}: टॉपिक-वार`,subjMock:'विषय-वार टेस्ट',topicMock:'टॉपिक-वार टेस्ट',testLen:'टेस्ट में प्रश्न',newQs:'हर बार अलग प्रश्न',nQs:n=>`${n} प्रश्न`,tpDone:(n,p)=>`${n} हल किए · ${p}% सही`,tpNew:'अभी शुरू नहीं',tpBest:p=>`सबसे अच्छा टेस्ट: ${p}%`,tpPractice:'अभ्यास',tpTest:(n,m)=>`मॉक टेस्ट · ${n} प्रश्न · ${m} मिनट`,againTopic:'ऐसा ही एक और टेस्ट',allTopics:'सभी टॉपिक'});
+Object.assign(T.te,{topicsTitle:'సబ్జెక్టు, టాపిక్ టెస్టులు',topicsLead:'ఒక సబ్జెక్టు ఎంచుకోండి. మొత్తం సబ్జెక్టు టెస్ట్ రాయండి, లేదా ఒక్కో టాపిక్ టెస్ట్ రాయండి.',whole:s=>`మొత్తం ${s}`,wholeNote:'అన్ని టాపిక్స్ కలిపి. అసలు పరీక్షలో ఈ విభాగానికి ఉన్నన్ని ప్రశ్నలు, అంతే సమయం.',mixAll:'అన్ని టాపిక్స్ కలిపి.',byTopicIn:s=>`${s}: టాపిక్ వారీగా`,subjMock:'సబ్జెక్టు వారీ టెస్ట్',topicMock:'టాపిక్ వారీ టెస్ట్',testLen:'టెస్ట్‌లో ప్రశ్నలు',newQs:'ప్రతిసారీ వేరే ప్రశ్నలు',nQs:n=>`${n} ప్రశ్నలు`,tpDone:(n,p)=>`${n} రాశారు · ${p}% సరైనవి`,tpNew:'ఇంకా మొదలుపెట్టలేదు',tpBest:p=>`అత్యుత్తమ టెస్ట్: ${p}%`,tpPractice:'ప్రాక్టీస్',tpTest:(n,m)=>`మాక్ టెస్ట్ · ${n} ప్రశ్నలు · ${m} నిమిషాలు`,againTopic:'ఇలాంటిదే మరో టెస్ట్',allTopics:'అన్ని టాపిక్స్'});
+const GAT=['Polity','History','Geography','Economy','Science','Static GK','cap','cur','sym','dy','dn'];
+const tpGroups=k=>{
+  const Qs=[...EXT[k].Q.map(i=>'Q'+i),'di'],Rs=[...EXT[k].R.map(i=>'R'+i),'pz'];
+  const E=['fil','err','syn','ant','ows','idm','spl','vn','pj','rc','cl'];
+  if(k==='bank')return[['Quant',Qs],['Reasoning',Rs],['English',E],['Banking and computer',['ba','co']]];
+  if(k==='rrb')return[['Maths',Qs],['Reasoning',Rs],['General awareness',[...GAT,'co']]];
+  return[['Quant',Qs],['Reasoning',Rs],['English',E],['General awareness',GAT]];
+};
+SN['Banking and computer']=['बैंकिंग और कंप्यूटर','బ్యాంకింగ్, కంప్యూటర్'];
+const tpPool=tp=>Q.map((q,i)=>i).filter(i=>topicOf(Q[i])===tp);
+/* how many different questions a topic holds; null = made fresh each time */
+const tpSize=tp=>/^[QR]\d+$/.test(tp)||tp==='di'||tp==='pz'?null:tp==='rc'||tp==='cl'?EN_SETS[tp[0]].length*5:tpPool(tp).length;
+const tpLen=tp=>{const s=tpSize(tp),n=st.tn||20;return s==null?n:Math.min(n,s)};
+const tpMin=(k,n)=>Math.max(1,Math.ceil(n*EX[k].mock.pq/60));
+function tpIds(k,tp,n){
+  const R=Math.random,sd=()=>Math.floor(R()*2147483647);
+  if(tp==='di')return[...Array(n/5).keys()].flatMap(()=>setIds('d:'+sd()));
+  if(tp==='pz'){const ty=shR(R,PZT);return[...Array(n/5).keys()].flatMap(j=>setIds('p:'+ty[j%4]+':'+sd()))}
+  if(tp==='rc'||tp==='cl')return engKeys(tp[0],Math.ceil(n/5),{R}).flatMap(setIds).slice(0,n);
+  const g=/^([QR])(\d+)$/.exec(tp);if(!g)return shR(R,fresh(tpPool(tp),R).slice(0,n));
+  const ids=[],txt=new Set(),old=new Set(st.gh||[]);
+  for(let j=0;ids.length<n&&j<n*80;j++){const id=newGen(g[1],+g[2]),h=textKey(id);if(!txt.has(h)&&(!old.has(h)||j>n*30)){txt.add(h);ids.push(id)}}
+  return ids;
+}
+function tpPlan(k,tp){const ids=tpIds(k,tp,tpLen(tp));return{secs:[{n:tp,ids}],min:tpMin(k,ids.length),lock:null,sm:null}}
+/* whole subject: the same number of questions and minutes as that section in the real paper */
+const secRow=(k,g)=>EX[k].mock.sec.findIndex(x=>x[0]===g);
+function secInfo(k,g){
+  const j=secRow(k,g),sc=scheme(k,NOW);if(j<0){const n=Math.min(20,tpPool('ba').length+tpPool('co').length);return{n,min:tpMin(k,n)}}
+  const n=EX[k].mock.sec[j][2];return{n,min:sc.lock?sc.lock[j]:tpMin(k,n)};
+}
+function secPlan(k,g){
+  const j=secRow(k,g),I=secInfo(k,g);
+  const ids=j<0?shR(Math.random,fresh([...tpPool('ba'),...tpPool('co')],Math.random).slice(0,I.n)):fill(EX[k].mock.sec[j][1],I.n,{R:Math.random,k,sets:g==='Reasoning'?(k==='bank'?2:1):0});
+  return{secs:[{n:g,ids}],min:I.min,lock:null,sm:null};
+}
+function drawTopics(){
+  const k=mkKey(),G=tpGroups(k),g=G.find(x=>x[0]===st.tg)||G[0],n=st.tn||20,I=secInfo(k,g[0]);
+  const card=(id,name,line,s,b,pr,kind,lab,cls)=>`<article class="tpc ${cls}"><h4>${name}</h4><p class="small">${line}</p><p class="small">${s&&s.n?t('tpDone',s.n,Math.round(s.c/s.n*100)):t('tpNew')}${b!=null?' · '+t('tpBest',b):''}</p><div class="row"><button data-tpp="${pr}" aria-label="${t('tpPractice')}: ${name}">${t('tpPractice')}</button><button class="go" data-kind="${kind}" data-tpt="${id}" aria-label="${name}: ${lab}">${lab}</button></div></article>`;
+  const sum=g[1].reduce((a,x)=>{const v=(st.ts||{})[x];if(v){a.n+=v.n;a.c+=v.c}return a},{n:0,c:0});
+  $('tpArea').innerHTML=`<div class="chips" role="group" aria-label="${t('subject')}">${G.map(([s])=>`<button data-tg="${s}" aria-pressed="${s===g[0]}">${sn(s)}</button>`).join('')}</div>
+  <div class="tpl">${card(g[0],t('whole',sn(g[0])),secRow(k,g[0])<0?t('mixAll'):t('wholeNote'),sum,(st.tb||{})[g[0]],g[0]==='Maths'?'Quant':g[0],'section',t('tpTest',I.n,I.min),'all')}
+   <h4 class="tph">${t('byTopicIn',sn(g[0]))}</h4><div class="setup" style="grid-column:1/-1"><div><label for="tplen">${t('testLen')}</label><select id="tplen">${[10,20,30].map(x=>`<option ${x===n?'selected':''}>${x}</option>`).join('')}</select></div></div>
+   ${g[1].map(tp=>{const z=tpSize(tp),m=tpLen(tp);return card(tp,tname(tp),z==null?t('newQs'):t('nQs',z),(st.ts||{})[tp],(st.tb||{})[tp],'tp:'+tp,'topic',t('tpTest',m,tpMin(k,m)),'')}).join('')}</div>`;
 }
 
 /* ---------- boot ---------- */
